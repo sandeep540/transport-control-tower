@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SupplyChain IQ – Wireframe</title>
+<style>
+  :root {
+    --navy:#142b46; --navy2:#1d3b5e; --blue:#2876d2; --bg:#f3f6fa;
+    --line:#dce3ec; --muted:#718096; --text:#243247; --white:#fff;
+    --red:#d94b4b; --amber:#d99422; --green:#26966b;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; font:14px/1.45 Arial, sans-serif; color:var(--text); background:var(--bg) }
+  button, select, input { font:inherit }
+  .app { min-height:100vh; display:grid; grid-template-columns:230px 1fr }
+  aside { background:var(--navy); color:#fff; padding:20px 14px; }
+  .brand { font-size:19px; font-weight:700; padding:8px 10px 26px; letter-spacing:.2px }
+  .brand span { color:#78b8ff }
+  .nav-label { color:#9fb2c9; text-transform:uppercase; font-size:10px; letter-spacing:1.2px; padding:12px 10px 7px }
+  .nav button { display:flex; align-items:center; gap:11px; width:100%; border:0; color:#d7e2ef; background:transparent; text-align:left; padding:11px 12px; border-radius:7px; cursor:pointer; margin:2px 0 }
+  .nav button:hover,.nav button.active { background:#2b527c; color:#fff }
+  main { min-width:0 }
+  header { height:66px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:0 28px; position:sticky; top:0; z-index:2 }
+  header strong { font-size:14px }
+  .user { color:var(--muted); font-size:12px }
+  .content { padding:26px 28px 40px; max-width:1600px; margin:auto }
+  .page-head { display:flex; align-items:flex-start; justify-content:space-between; gap:15px; margin-bottom:20px }
+  h1 { font-size:24px; margin:0 0 5px }
+  .sub { color:var(--muted); font-size:13px }
+  .actions { display:flex; gap:8px; flex-wrap:wrap }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:6px; padding:8px 12px; cursor:pointer; color:var(--text) }
+  .btn.primary { background:var(--blue); border-color:var(--blue); color:#fff }
+  .btn:hover { filter:brightness(.97) }
+  .grid { display:grid; gap:15px }
+  .stats { grid-template-columns:repeat(6,minmax(120px,1fr)); margin-bottom:16px }
+  .two { grid-template-columns:1.5fr 1fr }
+  .three { grid-template-columns:repeat(3,1fr) }
+  .card { background:#fff; border:1px solid var(--line); border-radius:9px; padding:16px; min-width:0; box-shadow:0 1px 2px #172b4608 }
+  .stat-label { color:var(--muted); font-size:12px; margin-bottom:8px }
+  .stat-value { font-size:25px; font-weight:700; letter-spacing:-.5px }
+  .trend { color:var(--green); font-size:11px; margin-top:5px }
+  .danger { color:var(--red)!important } .warning { color:var(--amber)!important } .good { color:var(--green)!important }
+  h2 { font-size:15px; margin:0 0 13px }
+  h3 { font-size:13px; margin:0 0 8px }
+  .map { height:250px; border:1px dashed #aebdce; border-radius:7px; background:linear-gradient(135deg,#edf3f8,#f9fbfd); position:relative; overflow:hidden }
+  .map:before { content:""; position:absolute; inset:20px 7%; border:1px dashed #b9c9d9; border-radius:48% 42% 50% 35%; transform:rotate(-8deg) }
+  .map:after { content:""; position:absolute; width:65%; height:1px; border-top:2px dashed #4b91d8; left:17%; top:52%; transform:rotate(-13deg) }
+  .pin { position:absolute; z-index:1; background:#fff; border:1px solid var(--line); padding:6px 8px; border-radius:6px; font-size:11px; box-shadow:0 2px 6px #0001 }
+  .pin.a { right:12%; top:26%; border-color:#f2b1b1; color:var(--red) }
+  .pin.b { left:12%; top:27%; color:var(--green) }
+  .pin.w { left:47%; bottom:22%; color:var(--blue) }
+  .alert { border:1px solid var(--line); border-left:4px solid var(--red); border-radius:6px; padding:10px; margin:8px 0; font-size:12px }
+  .alert.amber { border-left-color:var(--amber) }
+  .muted { color:var(--muted) }
+  .bar-row { display:grid; grid-template-columns:100px 1fr 35px; align-items:center; gap:10px; margin:12px 0; font-size:12px }
+  .bar { height:9px; background:#edf1f5; border-radius:8px; overflow:hidden }
+  .bar i { display:block; height:100%; background:#4b91d8; border-radius:8px }
+  table { border-collapse:collapse; width:100%; font-size:12px }
+  th { text-align:left; color:var(--muted); background:#f7f9fc; font-weight:600 }
+  th,td { padding:10px 9px; border-bottom:1px solid #e9edf2; white-space:nowrap }
+  .table-wrap { overflow:auto }
+  .pill { display:inline-block; padding:3px 8px; border-radius:20px; font-size:10px; font-weight:700; background:#edf2f7 }
+  .pill.red { color:#b83232; background:#fdeaea } .pill.amber { color:#96610b; background:#fff3d8 } .pill.green { color:#18734f; background:#e2f5ec }
+  .filters { display:flex; gap:9px; flex-wrap:wrap; margin-bottom:14px }
+  select,input { border:1px solid var(--line); border-radius:6px; padding:8px 10px; background:#fff; color:var(--text) }
+  .timeline { display:flex; justify-content:space-between; align-items:center; padding:22px 6px; position:relative }
+  .timeline:before { content:""; position:absolute; left:8%; right:8%; height:3px; background:#dce5ee; top:50% }
+  .step { position:relative; z-index:1; text-align:center; background:#fff; padding:0 7px; font-size:11px }
+  .dot { width:15px; height:15px; border-radius:50%; margin:0 auto 8px; background:#28a36f; border:3px solid #dff3e9 }
+  .step.warn .dot { background:#e3a32b; border-color:#fff0cf }
+  .recommend { background:#effaf4; border:1px solid #ccebd9; border-radius:7px; padding:14px; margin-bottom:12px }
+  .recommend strong { color:#176d49 }
+  .decision { display:flex; gap:9px; margin-top:12px }
+  .decision button { flex:1 }
+  .hidden { display:none!important }
+  .toast { position:fixed; bottom:20px; right:20px; background:#183653; color:#fff; padding:11px 16px; border-radius:7px; display:none; box-shadow:0 4px 15px #0002 }
+
+  .order-progress{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;position:relative;padding:20px 0;margin:10px 0}
+  .progress-line{position:absolute;top:35px;left:7%;right:7%;height:4px;background:#e5ebf2;border-radius:5px}
+  .progress-line i{display:block;height:100%;background:#2876d2;transition:width 1s ease}
+  .progress-step{position:relative;z-index:1;text-align:center;font-size:11px}
+  .progress-icon{width:30px;height:30px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:#eef2f6;border:2px solid #d9e1ea;color:#718096;font-weight:bold}
+  .progress-step.done .progress-icon{background:#e2f5ec;border-color:#26966b;color:#18734f}
+  .progress-step.current .progress-icon{background:#e8f2ff;border-color:#2876d2;color:#1762b5}
+  .progress-step b,.progress-step small{display:block}.progress-step small{color:#718096;font-size:10px;margin-top:4px}
+  .pulse{animation:trackPulse 1.5s infinite}
+  @keyframes trackPulse{0%{box-shadow:0 0 0 0 #2876d255}70%{box-shadow:0 0 0 9px #2876d200}100%{box-shadow:0 0 0 0 #2876d200}}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+  .detail-grid div{border-bottom:1px solid #edf0f4;padding-bottom:8px;min-width:0}
+  .detail-grid span{display:block;color:#718096;font-size:11px;margin-bottom:3px}
+  .detail-grid b{font-size:12px;overflow-wrap:anywhere}.detail-grid .full{grid-column:1/-1}
+  .updates{border-left:2px solid #dce5ee;padding-left:12px}.updates p{font-size:11px;color:#526174;margin:9px 0}
+  @media(max-width:850px){.order-progress{grid-template-columns:repeat(3,1fr);row-gap:18px}.progress-line{display:none}}
+  @media(max-width:500px){.detail-grid{grid-template-columns:1fr}.detail-grid .full{grid-column:auto}}
+
+
+  .chart-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:15px;margin-top:15px}
+  .chart-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:17px;min-width:0}
+  .chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+  .chart-head h2{margin:0 0 3px;font-size:15px}.chart-sub{font-size:11px;color:var(--muted)}
+  .chart-legend{display:flex;gap:13px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-top:8px}
+  .legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+  .svg-chart{width:100%;height:auto;min-height:190px;display:block;overflow:visible}
+  .chart-card{overflow:hidden}
+  .chart-bars{min-height:175px;height:175px;align-items:stretch}
+  .chart-bar-col{height:100%;min-height:0}
+  .chart-bar{display:block;flex:0 0 auto;min-height:5px}
+  .donut-box{width:142px;height:142px;flex:0 0 142px}
+  .donut-svg{width:142px;height:142px;display:block}
+  .donut-label{z-index:1;pointer-events:none}
+  .chart-bars{display:flex;align-items:flex-end;gap:14px;height:175px;padding:12px 8px 0;border-bottom:1px solid var(--line)}
+  .chart-bar-col{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
+  .chart-bar{width:min(34px,75%);border-radius:5px 5px 0 0;background:#2876d2;min-height:5px}
+  .chart-bar.alt{background:#26966b}.chart-bar.warn{background:#d99422}
+  .chart-bar-col small{font-size:10px;color:var(--muted)}
+  .chart-bar-col b{font-size:10px}
+  .donut-wrap{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;padding:12px 0}
+  .donut{width:142px;height:142px;border-radius:50%;background:conic-gradient(#d94b4b 0 18%,#d99422 18% 43%,#26966b 43% 100%);display:grid;place-items:center}
+  .donut:after{content:"";width:88px;height:88px;border-radius:50%;background:#fff}
+  .donut-label{position:absolute;text-align:center;font-weight:700;font-size:19px}
+  .donut-box{position:relative;display:grid;place-items:center}
+  .chart-legend-list{font-size:11px;line-height:2;color:var(--muted)}
+  .chart-legend-list b{color:var(--text);margin-left:5px}
+  @media(max-width:950px){.chart-grid{grid-template-columns:1fr}}
+
+  @media(max-width:1100px) { .stats { grid-template-columns:repeat(3,1fr) } .two,.three { grid-template-columns:1fr } }
+  @media(max-width:700px) {
+    .app { grid-template-columns:1fr } aside { padding:10px; position:static }
+    .brand { padding:6px 8px 10px } .nav { display:flex; overflow:auto; gap:4px }
+    .nav-label { display:none } .nav button { width:auto; white-space:nowrap; padding:9px }
+    header { position:static; padding:0 16px } .content { padding:18px 14px }
+    .stats { grid-template-columns:repeat(2,1fr) } .page-head { flex-direction:column }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">◈ SupplyChain <span>IQ</span></div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav">
+      <button class="active" data-page="overview">▦ Overview</button>
+      <button data-page="network">◎ Network Map</button>
+      <button data-page="risks">⚠ Risk Management</button>
+      <button data-page="inventory">▤ Inventory Intelligence</button>
+      <button data-page="mitigation">✦ Mitigation Center</button>
+      <div class="nav-label">Operations</div>
+      <button data-page="suppliers">♙ Suppliers</button>
+      <button data-page="shipments">⇢ Shipments</button>
+      <button data-page="orderTracking">📦 Order Tracking</button>
+      <button data-page="supplierRisk">◈ Supplier Risk Intelligence</button>
+      <button data-page="dependencies">⌘ Dependency Mapping</button>
+      <button data-page="forecasting">⌁ Demand Forecasting</button>
+      <button data-page="predictions">✦ Disruption Predictions</button>
+      <button data-page="routeOptimization">⇄ Route Optimization</button>
+      <button data-page="aiAssistant">✧ AI Assistant</button>
+      <button data-page="modelPerformance">▥ Model Performance</button>
+      <button data-page="integrations">⇆ Data Integrations</button>
+      <button data-page="alerts">♧ Alerts & Notifications</button>
+      <button data-page="reports">▥ Reports</button>
+      <button data-page="settings">⚙ Settings</button>
+    </nav>
+  </aside>
+  <main>
+    <header><strong id="topTitle">Supply Chain Overview</strong><span class="user">● Live demo &nbsp; | &nbsp; Supply Chain Manager ▾</span></header>
+    <div class="content">
+      <section id="overview" class="page">
+        <div class="page-head"><div><h1>Supply Chain Overview</h1><div class="sub">Real-time visibility, risk prediction and proactive mitigation across your supply chain.</div></div><div class="actions"><select><option>Last 7 Days</option><option>Last 30 Days</option></select><button class="btn" onclick="notify('Dashboard refreshed')">↻ Refresh</button></div></div>
+        <div class="grid stats">
+          <div class="card"><div class="stat-label">Total Suppliers</div><div class="stat-value">32</div><div class="trend">↑ 4% this month</div></div>
+          <div class="card"><div class="stat-label">Active Shipments</div><div class="stat-value">128</div><div class="trend">↑ 6% this week</div></div>
+          <div class="card"><div class="stat-label">Delayed Shipments</div><div class="stat-value danger">14</div><div class="trend danger">↑ 27% this week</div></div>
+          <div class="card"><div class="stat-label">Critical Risks</div><div class="stat-value danger">5</div><div class="trend danger">Requires attention</div></div>
+          <div class="card"><div class="stat-label">Inventory Health</div><div class="stat-value good">92%</div><div class="trend">Within target</div></div>
+          <div class="card"><div class="stat-label">Overall Risk Score</div><div class="stat-value warning">42/100</div><div class="trend warning">Medium risk</div></div>
+        </div>
+        <div class="grid two">
+          <div class="card"><h2>Global Supply Chain Map</h2><div class="map"><span class="pin b">● Supplier B</span><span class="pin a">▲ Supplier A – High Risk</span><span class="pin w">▣ Warehouse</span></div></div>
+          <div class="card"><h2>Critical Alerts (3)</h2><div class="alert"><b>Supplier A – High Risk</b><br><span class="muted">Severe weather detected; 85% delay probability.</span></div><div class="alert amber"><b>Inventory Risk – Processors</b><br><span class="muted">Stock may be depleted in 5 days.</span></div><div class="alert amber"><b>Shipment – SHP-7845</b><br><span class="muted">Potential 3-day delay due to route congestion.</span></div></div>
+          <div class="card"><h2>Risk Trend</h2><div class="bar-row"><span>Mon</span><div class="bar"><i style="width:44%"></i></div><b>44</b></div><div class="bar-row"><span>Tue</span><div class="bar"><i style="width:38%"></i></div><b>38</b></div><div class="bar-row"><span>Wed</span><div class="bar"><i style="width:52%"></i></div><b>52</b></div><div class="bar-row"><span>Thu</span><div class="bar"><i style="width:42%"></i></div><b>42</b></div></div>
+          <div class="card"><h2>Recent Activity</h2><p>⚠ Risk detected for Supplier A <span class="muted">5 min ago</span></p><p>✓ Mitigation recommendation created <span class="muted">12 min ago</span></p><p>▤ Inventory forecast updated <span class="muted">30 min ago</span></p></div>
+        </div>
+      
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-head"><div><h2>Shipment Performance Trend</h2><div class="chart-sub">Orders delivered on time vs delayed · Last 6 months</div></div><span class="pill green">94.8% on time</span></div>
+            <svg class="svg-chart" viewBox="0 0 560 205" role="img" aria-label="Line chart of on-time and delayed shipment performance">
+              <g stroke="#e8edf3" stroke-width="1"><path d="M42 25H540M42 65H540M42 105H540M42 145H540M42 180H540"/></g>
+              <g fill="#718096" font-size="10"><text x="8" y="28">100%</text><text x="14" y="68">75%</text><text x="14" y="108">50%</text><text x="14" y="148">25%</text><text x="48" y="197">Jun</text><text x="142" y="197">Jul</text><text x="236" y="197">Aug</text><text x="330" y="197">Sep</text><text x="424" y="197">Oct</text><text x="518" y="197">Nov</text></g>
+              <polyline points="52,48 146,43 240,55 334,38 428,33 522,30" fill="none" stroke="#2876d2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="52,151 146,158 240,145 334,162 428,166 522,170" fill="none" stroke="#d99422" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <g fill="#2876d2"><circle cx="52" cy="48" r="4"/><circle cx="146" cy="43" r="4"/><circle cx="240" cy="55" r="4"/><circle cx="334" cy="38" r="4"/><circle cx="428" cy="33" r="4"/><circle cx="522" cy="30" r="4"/></g>
+              <g fill="#d99422"><circle cx="52" cy="151" r="4"/><circle cx="146" cy="158" r="4"/><circle cx="240" cy="145" r="4"/><circle cx="334" cy="162" r="4"/><circle cx="428" cy="166" r="4"/><circle cx="522" cy="170" r="4"/></g>
+            </svg>
+            <div class="chart-legend"><span><i class="legend-dot" style="background:#2876d2"></i>On-time deliveries</span><span><i class="legend-dot" style="background:#d99422"></i>Delayed deliveries (index)</span></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-head"><div><h2>Risk Distribution</h2><div class="chart-sub">Current monitored supplier and shipment risks</div></div></div>
+            <div class="donut-wrap"><div class="donut-box"><svg class="donut-svg" viewBox="0 0 120 120" role="img" aria-label="Risk distribution: 6 critical, 8 medium, 18 low"><circle cx="60" cy="60" r="43" fill="none" stroke="#26966b" stroke-width="18"/><circle cx="60" cy="60" r="43" fill="none" stroke="#d99422" stroke-width="18" stroke-dasharray="67.5 270.2" stroke-dashoffset="-151.9" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="43" fill="none" stroke="#d94b4b" stroke-width="18" stroke-dasharray="50.7 270.2" stroke-dashoffset="-219.4" transform="rotate(-90 60 60)"/></svg><div class="donut-label">32<small style="display:block;font-size:9px;color:#718096;font-weight:400">items</small></div></div><div class="chart-legend-list"><div><i class="legend-dot" style="background:#d94b4b"></i>Critical <b>6</b></div><div><i class="legend-dot" style="background:#d99422"></i>Medium <b>8</b></div><div><i class="legend-dot" style="background:#26966b"></i>Low <b>18</b></div></div></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-head"><div><h2>Monthly Disruptions</h2><div class="chart-sub">Detected disruption events · Illustrative data</div></div></div>
+            <div class="chart-bars">
+              <div class="chart-bar-col"><b>9</b><div class="chart-bar" style="height:38%"></div><small>Jun</small></div>
+              <div class="chart-bar-col"><b>12</b><div class="chart-bar" style="height:52%"></div><small>Jul</small></div>
+              <div class="chart-bar-col"><b>8</b><div class="chart-bar" style="height:34%"></div><small>Aug</small></div>
+              <div class="chart-bar-col"><b>15</b><div class="chart-bar warn" style="height:65%"></div><small>Sep</small></div>
+              <div class="chart-bar-col"><b>11</b><div class="chart-bar" style="height:47%"></div><small>Oct</small></div>
+              <div class="chart-bar-col"><b>18</b><div class="chart-bar warn" style="height:78%"></div><small>Nov</small></div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-head"><div><h2>Demand vs Inventory</h2><div class="chart-sub">Forecast demand compared with available supply · thousands</div></div></div>
+            <div class="chart-bars">
+              <div class="chart-bar-col"><b>39 / 43</b><div style="display:flex;align-items:flex-end;height:100%;gap:3px"><div class="chart-bar" style="height:65%"></div><div class="chart-bar alt" style="height:72%"></div></div><small>Sep</small></div>
+              <div class="chart-bar-col"><b>45 / 48</b><div style="display:flex;align-items:flex-end;height:100%;gap:3px"><div class="chart-bar" style="height:75%"></div><div class="chart-bar alt" style="height:80%"></div></div><small>Oct</small></div>
+              <div class="chart-bar-col"><b>48 / 46</b><div style="display:flex;align-items:flex-end;height:100%;gap:3px"><div class="chart-bar" style="height:80%"></div><div class="chart-bar alt" style="height:77%"></div></div><small>Nov</small></div>
+              <div class="chart-bar-col"><b>60 / 50</b><div style="display:flex;align-items:flex-end;height:100%;gap:3px"><div class="chart-bar warn" style="height:100%"></div><div class="chart-bar alt" style="height:83%"></div></div><small>Dec*</small></div>
+            </div>
+            <div class="chart-legend"><span><i class="legend-dot" style="background:#2876d2"></i>Demand</span><span><i class="legend-dot" style="background:#26966b"></i>Available supply</span></div>
+          </div>
+        </div>
+</section>
+
+      <section id="network" class="page hidden">
+        <div class="page-head"><div><h1>Supply Chain Network Map</h1><div class="sub">End-to-end view of suppliers, facilities, shipments and disruption events.</div></div><button class="btn" onclick="notify('Map filters applied')">Apply Filters</button></div>
+        <div class="card"><div class="filters"><select><option>All Nodes</option><option>Suppliers</option><option>Warehouses</option></select><select><option>All Shipments</option><option>Delayed</option></select><select><option>All Risk Levels</option><option>High Risk</option></select><label><input type="checkbox" checked> Weather Events</label></div><div class="map" style="height:430px"><span class="pin b">● Supplier B – 3 days</span><span class="pin a">▲ Supplier A – High Risk</span><span class="pin w">▣ WH – US</span><span class="pin" style="left:60%;top:65%">▣ WH – APAC</span></div><p class="muted">Legend: ● Supplier &nbsp; ▣ Warehouse &nbsp; - - Shipment route &nbsp; ▲ Disruption risk</p></div>
+      </section>
+
+      <section id="risks" class="page hidden">
+        <div class="page-head"><div><h1>Risk Management</h1><div class="sub">Identify, assess and prioritize potential supply chain disruptions.</div></div><button class="btn" onclick="notify('Risk report exported')">Export Report</button></div>
+        <div class="grid two">
+          <div class="card"><h2>Risk Heat Map</h2><div class="bar-row"><span>Suppliers</span><div class="bar"><i style="width:88%;background:#d94b4b"></i></div><b>High</b></div><div class="bar-row"><span>Logistics</span><div class="bar"><i style="width:63%;background:#e2a12b"></i></div><b>Med</b></div><div class="bar-row"><span>Inventory</span><div class="bar"><i style="width:80%;background:#d94b4b"></i></div><b>High</b></div><div class="bar-row"><span>Demand</span><div class="bar"><i style="width:35%;background:#26966b"></i></div><b>Low</b></div></div>
+          <div class="card"><h2>Supplier A – Risk Details <span class="pill red">High Risk</span></h2><div class="grid three"><div><div class="stat-label">Delay Probability</div><b class="danger">85%</b></div><div><div class="stat-label">Business Impact</div><b>90/100</b></div><div><div class="stat-label">Risk Score</div><b class="danger">76.5/100</b></div></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><p>Predicted delay: <b>4 days</b></p><p>Inventory remaining: <b>5 days</b></p><p>Affected production orders: <b>3</b></p><button class="btn primary" onclick="go('mitigation')">View Mitigation</button></div>
+        </div>
+        <div class="card" style="margin-top:15px"><h2>Disruption Risk Register</h2><div class="table-wrap"><table><thead><tr><th>Risk Type</th><th>Probability</th><th>Impact</th><th>Risk Score</th><th>Severity</th><th>Predicted Date</th><th>Supplier</th></tr></thead><tbody><tr><td>Supplier Delay</td><td>85%</td><td>90</td><td>76.5</td><td><span class="pill red">Critical</span></td><td>Jan 12, 2027</td><td>Supplier A</td></tr><tr><td>Inventory Shortage</td><td>72%</td><td>80</td><td>57.6</td><td><span class="pill amber">High</span></td><td>Jan 14, 2027</td><td>Supplier A</td></tr><tr><td>Transportation</td><td>60%</td><td>65</td><td>39.0</td><td><span class="pill amber">Medium</span></td><td>Jan 16, 2027</td><td>Supplier C</td></tr></tbody></table></div></div>
+      </section>
+
+      <section id="inventory" class="page hidden">
+        <div class="page-head"><div><h1>Inventory Intelligence</h1><div class="sub">Monitor inventory, forecast demand and identify potential shortages.</div></div><button class="btn" onclick="notify('Inventory data refreshed')">↻ Refresh</button></div>
+        <div class="filters"><select><option>All Warehouses</option><option>WH – US</option><option>WH – APAC</option></select><select><option>All Products</option><option>Processors</option><option>Batteries</option></select><button class="btn primary" onclick="notify('Filters applied')">Apply</button></div>
+        <div class="grid two"><div class="card"><h2>Stock vs. Forecast Demand – Processors</h2><div class="bar-row"><span>Current Stock</span><div class="bar"><i style="width:78%"></i></div><b>50k</b></div><div class="bar-row"><span>Forecast</span><div class="bar"><i style="width:95%;background:#8bb6e6"></i></div><b>60k</b></div><div class="bar-row"><span>Safety Stock</span><div class="bar"><i style="width:25%;background:#26966b"></i></div><b>15k</b></div><p class="muted">Forecast indicates stock depletion in approximately 5 days.</p></div><div class="card"><h2>Inventory Depletion Timeline</h2><div class="timeline"><div class="step"><div class="dot"></div><b>Today</b><br>Stock 50,000</div><div class="step warn"><div class="dot"></div><b>In 5 Days</b><br><span class="danger">Depletion</span></div><div class="step"><div class="dot" style="background:#9aa9b8;border-color:#edf1f5"></div><b>After</b><br>Shortage</div></div></div></div>
+        <div class="card" style="margin-top:15px"><h2>Predicted Shortages</h2><div class="table-wrap"><table><thead><tr><th>Product</th><th>Warehouse</th><th>Current Stock</th><th>Forecast Demand</th><th>Depletion</th><th>Risk Level</th></tr></thead><tbody><tr><td>Processors</td><td>WH – APAC</td><td>50,000</td><td>60,000</td><td>5 days</td><td><span class="pill red">Critical</span></td></tr><tr><td>Batteries</td><td>WH – US</td><td>120,000</td><td>100,000</td><td>12 days</td><td><span class="pill amber">Medium</span></td></tr><tr><td>Display Panels</td><td>WH – EU</td><td>80,000</td><td>70,000</td><td>14 days</td><td><span class="pill amber">Medium</span></td></tr></tbody></table></div></div>
+      </section>
+
+      <section id="mitigation" class="page hidden">
+        <div class="page-head"><div><h1>Mitigation Center</h1><div class="sub">Review AI-driven mitigation recommendations and take proactive action.</div></div><span class="pill red">1 Critical Case</span></div>
+        <div class="grid two">
+          <div class="card"><h2>Disruption Case – Supplier A</h2><p><b>Supplier:</b> Supplier A</p><p><b>Material:</b> Processors</p><p><b>Issue:</b> Severe weather detected; 85% probability of shipment delay.</p><p><b>Expected delivery:</b> 5 days</p><p><b>Predicted delay:</b> 4 days</p><p><b>Inventory remaining:</b> 5 days</p><p><b>Affected production orders:</b> 3</p></div>
+          <div class="card"><h2>Recommended Mitigation</h2><div class="recommend"><strong>✓ Source 60% of required material from Supplier B.</strong><p>Supplier B can deliver in 3 days, helping avoid 2 days of production risk.</p><b>Additional procurement cost: $2,000</b></div><div class="grid three"><div><div class="stat-label">Delivery Time</div><b>3 days</b></div><div><div class="stat-label">Risk Avoided</div><b class="good">2 days</b></div><div><div class="stat-label">Extra Cost</div><b>$2,000</b></div></div></div>
+        </div>
+        <div class="grid two" style="margin-top:15px">
+          <div class="card"><h2>Other Options (Comparison)</h2><div class="table-wrap"><table><thead><tr><th>Option</th><th>Delivery</th><th>Extra Cost</th><th>Risk</th></tr></thead><tbody><tr><td><input type="radio" name="option" checked> Supplier B – 60%</td><td>3 days</td><td>$2,000</td><td><span class="pill green">Low</span></td></tr><tr><td><input type="radio" name="option"> Wait for Supplier A</td><td>5 days</td><td>$0</td><td><span class="pill red">High</span></td></tr><tr><td><input type="radio" name="option"> Expedite shipment</td><td>3 days</td><td>$5,000</td><td><span class="pill amber">Medium</span></td></tr><tr><td><input type="radio" name="option"> Reallocate inventory</td><td>Immediate</td><td>$0</td><td><span class="pill amber">Medium</span></td></tr></tbody></table></div></div>
+          <div class="card"><h2>Decision</h2><p class="muted">Review the recommendation and record your decision.</p><div class="decision"><button class="btn primary" onclick="decision('approved')">✓ Approve Recommendation</button><button class="btn" onclick="decision('rejected')">✕ Reject</button></div><p id="decisionStatus" class="muted">Status: Pending approval</p><h3 style="margin-top:24px">Decision History</h3><div id="history" class="muted">No decisions recorded yet.</div></div>
+        </div>
+      </section>
+
+      <section id="suppliers" class="page hidden"><div class="page-head"><div><h1>Suppliers</h1><div class="sub">Supplier directory and performance overview.</div></div><button class="btn primary" onclick="notify('Add supplier form is a wireframe placeholder')">+ Add Supplier</button></div><div class="card"><table><thead><tr><th>Supplier</th><th>Location</th><th>Reliability</th><th>Lead Time</th><th>Risk</th></tr></thead><tbody><tr><td>Supplier A</td><td>Shenzhen, China</td><td>78%</td><td>5 days</td><td><span class="pill red">High</span></td></tr><tr><td>Supplier B</td><td>Singapore</td><td>96%</td><td>3 days</td><td><span class="pill green">Low</span></td></tr><tr><td>Supplier C</td><td>Germany</td><td>91%</td><td>7 days</td><td><span class="pill green">Low</span></td></tr></tbody></table></div></section>
+      <section id="shipments" class="page hidden"><div class="page-head"><div><h1>Shipments</h1><div class="sub">Track shipment status, routes and estimated delivery.</div></div><button class="btn" onclick="notify('Shipment list refreshed')">↻ Refresh</button></div><div class="card"><table><thead><tr><th>Shipment ID</th><th>Supplier</th><th>Destination</th><th>ETA</th><th>Status</th><th>Risk</th></tr></thead><tbody><tr><td>SHP-7845</td><td>Supplier A</td><td>WH – APAC</td><td>Jan 12, 2027</td><td>In Transit</td><td><span class="pill red">High</span></td></tr><tr><td>SHP-7846</td><td>Supplier B</td><td>WH – US</td><td>Jan 10, 2027</td><td>On Time</td><td><span class="pill green">Low</span></td></tr><tr><td>SHP-7847</td><td>Supplier C</td><td>WH – EU</td><td>Jan 11, 2027</td><td>In Transit</td><td><span class="pill amber">Medium</span></td></tr></tbody></table></div></section>
+
+      <section id="orderTracking" class="page hidden">
+        <div class="page-head"><div><h1>Order Tracking</h1><div class="sub">Track an order from placement to final delivery, with milestone updates and delivery information.</div></div>
+        <div class="actions"><select id="trackingFilter" onchange="filterOrders()"><option value="all">All Orders</option><option value="transit">In Transit</option><option value="delivered">Delivered</option><option value="delayed">Delayed</option></select><button class="btn" onclick="notify('Tracking data refreshed')">↻ Refresh</button></div></div>
+        <div class="grid stats">
+          <div class="card"><div class="stat-label">Orders Placed</div><div class="stat-value">246</div><div class="trend">This month</div></div>
+          <div class="card"><div class="stat-label">Processing</div><div class="stat-value">18</div></div>
+          <div class="card"><div class="stat-label">In Transit</div><div class="stat-value">42</div></div>
+          <div class="card"><div class="stat-label">Delivered</div><div class="stat-value good">179</div></div>
+          <div class="card"><div class="stat-label">Delayed</div><div class="stat-value danger">7</div></div>
+          <div class="card"><div class="stat-label">On-time Delivery</div><div class="stat-value good">94.8%</div></div>
+        </div>
+        <div class="card" style="margin-bottom:15px">
+          <div class="page-head"><div><h2>Orders & Shipment Status</h2><span class="muted">Choose Track to see the complete order journey.</span></div><input id="orderSearch" placeholder="Search order or shipment ID" oninput="searchOrders()"></div>
+          <div class="table-wrap"><table id="ordersTable"><thead><tr><th>Order ID</th><th>Order Placed</th><th>Supplier</th><th>Destination</th><th>Expected Delivery</th><th>Status</th><th>Progress</th><th></th></tr></thead><tbody>
+            <tr data-status="transit" data-search="po-2026-1048 shp-7845 supplier a processors"><td><b>PO-2026-1048</b><br><span class="muted">SHP-7845</span></td><td>Nov 20, 2026<br><span class="muted">10:42 AM</span></td><td>Supplier A</td><td>WH – APAC</td><td>Nov 27, 2026</td><td><span class="pill amber">In Transit</span></td><td><div class="bar"><i style="width:65%"></i></div></td><td><button class="btn primary" onclick="showOrder('PO-2026-1048')">Track</button></td></tr>
+            <tr data-status="delivered" data-search="po-2026-1039 shp-7832 supplier b batteries"><td><b>PO-2026-1039</b><br><span class="muted">SHP-7832</span></td><td>Nov 15, 2026<br><span class="muted">2:15 PM</span></td><td>Supplier B</td><td>WH – US</td><td>Nov 22, 2026</td><td><span class="pill green">Delivered</span></td><td><div class="bar"><i style="width:100%;background:#26966b"></i></div></td><td><button class="btn" onclick="showOrder('PO-2026-1039')">Track</button></td></tr>
+            <tr data-status="delayed" data-search="po-2026-1051 shp-7851 supplier c display panels"><td><b>PO-2026-1051</b><br><span class="muted">SHP-7851</span></td><td>Nov 21, 2026<br><span class="muted">9:05 AM</span></td><td>Supplier C</td><td>WH – EU</td><td>Nov 28, 2026 (revised)</td><td><span class="pill red">Delayed</span></td><td><div class="bar"><i style="width:42%;background:#d94b4b"></i></div></td><td><button class="btn" onclick="showOrder('PO-2026-1051')">Track</button></td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="grid two">
+          <div class="card"><div class="page-head"><div><h2 id="trackOrderTitle">Order PO-2026-1048</h2><span class="muted" id="trackOrderSub">Shipment SHP-7845 · Supplier A</span></div><span class="pill amber" id="trackStatus">In Transit</span></div>
+            <h3>Order Progress</h3><div class="order-progress" id="orderProgress"><div class="progress-line"><i id="progressFill" style="width:65%"></i></div>
+              <div class="progress-step done"><div class="progress-icon">✓</div><b>Order Placed</b><small>Nov 20 · 10:42 AM</small></div>
+              <div class="progress-step done"><div class="progress-icon">✓</div><b>Confirmed</b><small>Nov 20 · 11:10 AM</small></div>
+              <div class="progress-step done"><div class="progress-icon">✓</div><b>Dispatched</b><small>Nov 21 · 6:30 PM</small></div>
+              <div class="progress-step current"><div class="progress-icon pulse">●</div><b>In Transit</b><small>Singapore Hub</small></div>
+              <div class="progress-step"><div class="progress-icon">5</div><b>Out for Delivery</b><small>Pending</small></div>
+              <div class="progress-step"><div class="progress-icon">6</div><b>Delivered</b><small>Pending</small></div>
+            </div><div class="alert amber" id="trackingNotice"><b>Delivery update:</b> Shipment is moving as planned. Current estimated arrival: Nov 27, 2026.</div>
+          </div>
+          <div class="card"><h2>Complete Order & Delivery Details</h2><div class="detail-grid">
+            <div><span>Order placed on</span><b id="detailPlaced">Nov 20, 2026 · 10:42 AM</b></div><div><span>Purchase order</span><b id="detailPo">PO-2026-1048</b></div>
+            <div><span>Shipment tracking ID</span><b id="detailShipment">SHP-7845</b></div><div><span>Supplier</span><b id="detailSupplier">Supplier A</b></div>
+            <div><span>Item / Material</span><b id="detailItem">Processors</b></div><div><span>Quantity</span><b id="detailQty">1,000 units</b></div>
+            <div><span>Dispatch date</span><b id="detailDispatch">Nov 21, 2026 · 6:30 PM</b></div><div><span>Estimated delivery</span><b id="detailEta">Nov 27, 2026</b></div>
+            <div><span>Carrier / Transporter</span><b id="detailCarrier">Global Freight Logistics</b></div><div><span>Current location</span><b id="detailLocation">Singapore Transit Hub</b></div>
+            <div class="full"><span>Delivery address</span><b id="detailAddress">Warehouse APAC, 18 Logistics Park, Singapore</b></div>
+            <div><span>Contact person</span><b id="detailContact">Warehouse Receiving Team</b></div><div><span>Delivery method</span><b id="detailMethod">Sea + Road Freight</b></div>
+          </div><h3 style="margin-top:18px">Recent Tracking Updates</h3><div id="trackingUpdates" class="updates"><p>Nov 23 · 8:20 AM — Shipment arrived at Singapore Transit Hub.</p><p>Nov 22 · 4:45 PM — Shipment departed origin port.</p><p>Nov 21 · 6:30 PM — Order dispatched by Supplier A.</p></div></div>
+        </div>
+      </section>
+
+
+      <section id="supplierRisk" class="page hidden">
+        <div class="page-head"><div><h1>Supplier Risk Intelligence</h1><div class="sub">Evaluate supplier reliability, historical performance and external risk indicators.</div></div><button class="btn" onclick="notify('Supplier scores refreshed')">↻ Refresh Scores</button></div>
+        <div class="grid stats">
+          <div class="card"><div class="stat-label">Suppliers Monitored</div><div class="stat-value">32</div></div>
+          <div class="card"><div class="stat-label">High-Risk Suppliers</div><div class="stat-value danger">5</div></div>
+          <div class="card"><div class="stat-label">Average Reliability</div><div class="stat-value">91%</div></div>
+          <div class="card"><div class="stat-label">Supplier Alerts</div><div class="stat-value warning">8</div></div>
+        </div>
+        <div class="card"><h2>Supplier Risk Register</h2><div class="table-wrap"><table><thead><tr><th>Supplier</th><th>Location</th><th>Reliability</th><th>On-time Delivery</th><th>Delay Probability</th><th>External Risk</th><th>Risk Level</th><th></th></tr></thead><tbody>
+          <tr><td>Supplier A</td><td>Shenzhen, China</td><td>78%</td><td>81%</td><td>85%</td><td>Severe weather</td><td><span class="pill red">Critical</span></td><td><button class="btn" onclick="showSupplierRisk('Supplier A')">Details</button></td></tr>
+          <tr><td>Supplier B</td><td>Singapore</td><td>96%</td><td>98%</td><td>12%</td><td>Normal</td><td><span class="pill green">Low</span></td><td><button class="btn" onclick="showSupplierRisk('Supplier B')">Details</button></td></tr>
+          <tr><td>Supplier C</td><td>Hamburg, Germany</td><td>91%</td><td>93%</td><td>25%</td><td>Port congestion</td><td><span class="pill amber">Medium</span></td><td><button class="btn" onclick="showSupplierRisk('Supplier C')">Details</button></td></tr>
+        </tbody></table></div></div>
+        <div class="card" style="margin-top:15px"><h2 id="supplierRiskTitle">Supplier A – Risk Factors</h2><div class="grid three"><div><div class="stat-label">Historical Delay Rate</div><b>19%</b></div><div><div class="stat-label">Average Lead Time</div><b>8.4 days</b></div><div><div class="stat-label">External Event</div><b class="danger">Severe weather</b></div></div><p class="muted" id="supplierRiskText">Risk detail panel: Supplier A has an elevated predicted delay probability due to severe weather and historical delivery performance.</p></div>
+      </section>
+
+      <section id="dependencies" class="page hidden">
+        <div class="page-head"><div><h1>Supply Chain Dependency Mapping</h1><div class="sub">Trace disruption impact from supplier through shipments, warehouses, production and customer orders.</div></div><button class="btn" onclick="notify('Dependency map recalculated')">Recalculate Impact</button></div>
+        <div class="grid stats"><div class="card"><div class="stat-label">Affected Shipments</div><div class="stat-value danger">2</div></div><div class="card"><div class="stat-label">Affected Warehouses</div><div class="stat-value">1</div></div><div class="card"><div class="stat-label">Production Orders</div><div class="stat-value danger">3</div></div><div class="card"><div class="stat-label">Customer Orders</div><div class="stat-value warning">4</div></div><div class="card"><div class="stat-label">Potential Downtime</div><div class="stat-value">2 days</div></div><div class="card"><div class="stat-label">Estimated Exposure</div><div class="stat-value">$18k</div></div></div>
+        <div class="card"><h2>Disruption Impact Chain – Supplier A</h2><div class="grid three"><div class="card" style="background:#fff7f7;border-color:#f1caca"><b class="danger">Supplier A</b><p class="muted">Severe weather · 85% delay probability</p></div><div class="card"><b>Shipment SHP-7845</b><p class="muted">Processors · 1,000 units</p></div><div class="card"><b>Warehouse APAC</b><p class="muted">Inventory coverage: 5 days</p></div></div><div class="grid three" style="margin-top:10px"><div class="card"><b>Production Orders</b><p class="muted">PO-1001, PO-1002, PO-1003</p></div><div class="card"><b>Customer Orders</b><p class="muted">CO-901, CO-904, CO-907, CO-912</p></div><div class="card"><b>Business Consequence</b><p class="muted">Potential production interruption and late customer delivery</p></div></div><p class="muted">Illustrative dependency chain. In production, links are derived from purchase order, shipment item, inventory, production BOM and customer-order data.</p></div>
+      </section>
+
+      <section id="forecasting" class="page hidden">
+        <div class="page-head"><div><h1>Demand Forecasting</h1><div class="sub">Compare historical demand with forecast demand by product, location and planning period.</div></div><button class="btn" onclick="notify('Forecast recalculated (demo)')">Run Forecast</button></div>
+        <div class="filters"><select><option>Processors</option><option>Batteries</option><option>Display Panels</option></select><select><option>Warehouse APAC</option><option>Warehouse US</option><option>Warehouse EU</option></select><select><option>Next 30 Days</option><option>Next 90 Days</option></select></div>
+        <div class="grid three"><div class="card"><div class="stat-label">Forecast Demand</div><div class="stat-value">60,000</div><div class="trend">Next 30 days</div></div><div class="card"><div class="stat-label">Demand Change</div><div class="stat-value warning">+14%</div><div class="trend">Compared with prior period</div></div><div class="card"><div class="stat-label">Forecast Confidence</div><div class="stat-value">89%</div><div class="trend">Illustrative model output</div></div></div>
+        <div class="grid two" style="margin-top:15px"><div class="card"><h2>Historical vs Forecast Demand</h2><div class="bar-row"><span>Sep actual</span><div class="bar"><i style="width:62%"></i></div><b>39k</b></div><div class="bar-row"><span>Oct actual</span><div class="bar"><i style="width:71%"></i></div><b>45k</b></div><div class="bar-row"><span>Nov actual</span><div class="bar"><i style="width:76%"></i></div><b>48k</b></div><div class="bar-row"><span>Dec forecast</span><div class="bar"><i style="width:95%;background:#26966b"></i></div><b>60k</b></div></div><div class="card"><h2>Planning Insights</h2><div class="alert amber">Processor demand is forecast to exceed current available stock.</div><div class="alert">Review replenishment lead time and safety stock before confirming production plans.</div><div class="alert">Forecasts should be refreshed as new sales and order data arrive.</div></div></div>
+      </section>
+
+      <section id="predictions" class="page hidden">
+        <div class="page-head"><div><h1>Disruption Predictions</h1><div class="sub">View model-generated supplier, shipment, inventory and demand disruption forecasts.</div></div><button class="btn" onclick="notify('Prediction run queued (demo)')">Run Prediction</button></div>
+        <div class="card"><h2>Active Predictions</h2><div class="table-wrap"><table><thead><tr><th>Prediction</th><th>Entity</th><th>Probability</th><th>Expected Impact</th><th>Predicted Date</th><th>Model</th><th>Severity</th></tr></thead><tbody>
+          <tr><td>Supplier Delay</td><td>Supplier A / SHP-7845</td><td>85%</td><td>4 days delay</td><td>Nov 27, 2026</td><td>Supplier Delay v1.2</td><td><span class="pill red">Critical</span></td></tr>
+          <tr><td>Inventory Shortage</td><td>Processors / WH APAC</td><td>90%</td><td>Stock-out risk</td><td>Nov 29, 2026</td><td>Inventory v1.0</td><td><span class="pill red">Critical</span></td></tr>
+          <tr><td>Demand Surge</td><td>Processors</td><td>68%</td><td>14% demand increase</td><td>Dec 01, 2026</td><td>Demand v1.1</td><td><span class="pill amber">Medium</span></td></tr>
+        </tbody></table></div></div>
+        <div class="card" style="margin-top:15px"><h2>Prediction Explanation</h2><p><b>Supplier A:</b> The model estimates an 85% probability of delay based on historical supplier performance, current shipment information, transportation distance and severe weather indicators.</p><p class="muted">Prediction probabilities are illustrative placeholders in this wireframe. Actual explanations should use model features and prediction records.</p></div>
+      </section>
+
+      <section id="routeOptimization" class="page hidden">
+        <div class="page-head"><div><h1>Route Optimization</h1><div class="sub">Compare feasible transportation routes by delivery time, cost and disruption exposure.</div></div><button class="btn primary" onclick="notify('Route options recalculated (demo)')">Optimize Routes</button></div>
+        <div class="filters"><select><option>Origin: Supplier A – Shenzhen</option><option>Supplier B – Singapore</option></select><select><option>Destination: Warehouse APAC</option></select><select><option>Priority: Delivery deadline</option><option>Lowest cost</option></select></div>
+        <div class="card"><h2>Route Comparison</h2><div class="table-wrap"><table><thead><tr><th>Route</th><th>Mode</th><th>Estimated Time</th><th>Estimated Cost</th><th>Disruption Risk</th><th>Recommendation</th></tr></thead><tbody>
+          <tr><td>Route A – Current</td><td>Sea + Road</td><td>7 days</td><td>$4,200</td><td><span class="pill red">High</span></td><td>Weather exposure</td></tr>
+          <tr><td>Route B – Alternate Port</td><td>Sea + Road</td><td>5 days</td><td>$5,100</td><td><span class="pill green">Low</span></td><td><span class="pill green">Recommended</span></td></tr>
+          <tr><td>Route C – Air Freight</td><td>Air</td><td>2 days</td><td>$8,600</td><td><span class="pill green">Low</span></td><td>Fast, higher cost</td></tr>
+        </tbody></table></div><p class="muted">Route options are illustrative. Production optimization must validate carrier capacity, route constraints, cut-off times, costs and service commitments.</p></div>
+      </section>
+
+      <section id="aiAssistant" class="page hidden">
+        <div class="page-head"><div><h1>AI Supply Chain Assistant</h1><div class="sub">Ask questions about risks, inventory, orders and mitigation options.</div></div><span class="pill green">Demo assistant</span></div>
+        <div class="card" style="max-width:850px"><div id="chatMessages" style="min-height:230px;max-height:380px;overflow:auto;background:#f7f9fc;border:1px solid #e5eaf0;border-radius:7px;padding:14px"><div class="alert"><b>SupplyChain IQ Assistant</b><br>Hello! I can help explain the sample supply chain risks and recommendations shown in this wireframe.</div></div><div class="filters" style="margin-top:12px"><input id="chatInput" style="flex:1;min-width:220px" placeholder="Ask: Why is Supplier A critical?" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn primary" onclick="sendChat()">Send</button></div><div class="muted">Suggested questions: Why is Supplier A critical? · Which orders are affected? · What mitigation is recommended?</div></div>
+      </section>
+
+      <section id="modelPerformance" class="page hidden">
+        <div class="page-head"><div><h1>Prediction & Model Performance</h1><div class="sub">Monitor predictive model quality, drift and operational outcomes.</div></div><button class="btn" onclick="notify('Model metrics refreshed')">↻ Refresh Metrics</button></div>
+        <div class="grid stats"><div class="card"><div class="stat-label">Supplier Model F1</div><div class="stat-value">0.86</div></div><div class="card"><div class="stat-label">Inventory Recall</div><div class="stat-value">0.91</div></div><div class="card"><div class="stat-label">Demand Forecast MAE</div><div class="stat-value">8.4%</div></div><div class="card"><div class="stat-label">Model Version</div><div class="stat-value">v1.2</div></div></div>
+        <div class="card"><h2>Model Registry</h2><div class="table-wrap"><table><thead><tr><th>Model</th><th>Purpose</th><th>Version</th><th>Last Trained</th><th>Evaluation</th><th>Status</th></tr></thead><tbody><tr><td>Supplier Delay</td><td>Late delivery classification</td><td>1.2</td><td>Nov 20, 2026</td><td>F1: 0.86</td><td><span class="pill green">Active</span></td></tr><tr><td>Inventory Shortage</td><td>Stock-out prediction</td><td>1.0</td><td>Nov 19, 2026</td><td>Recall: 0.91</td><td><span class="pill green">Active</span></td></tr><tr><td>Demand Forecast</td><td>Demand estimation</td><td>1.1</td><td>Nov 18, 2026</td><td>MAE: 8.4%</td><td><span class="pill green">Active</span></td></tr></tbody></table></div><p class="muted">Metrics are sample placeholders. Production monitoring should compare predictions against actual outcomes and track precision, recall, F1, MAE, false positives and false negatives.</p></div>
+      </section>
+
+      <section id="integrations" class="page hidden">
+        <div class="page-head"><div><h1>Data Sources & Integrations</h1><div class="sub">Monitor incoming operational and external data sources feeding the intelligence platform.</div></div><button class="btn primary" onclick="notify('Integration setup is a wireframe placeholder')">+ Add Data Source</button></div>
+        <div class="card"><h2>Connected Data Sources</h2><div class="table-wrap"><table><thead><tr><th>Source</th><th>Data Collected</th><th>Last Sync</th><th>Mode</th><th>Status</th></tr></thead><tbody><tr><td>ERP</td><td>Purchase orders, production orders, demand</td><td>5 min ago</td><td>API</td><td><span class="pill green">Connected</span></td></tr><tr><td>WMS</td><td>Warehouse stock, inventory movements</td><td>3 min ago</td><td>API</td><td><span class="pill green">Connected</span></td></tr><tr><td>TMS</td><td>Shipment status, routes, ETA</td><td>1 min ago</td><td>Events</td><td><span class="pill green">Connected</span></td></tr><tr><td>Supplier Portal</td><td>Supplier performance, lead times</td><td>15 min ago</td><td>API</td><td><span class="pill green">Connected</span></td></tr><tr><td>Weather API</td><td>Storms, floods, weather severity</td><td>10 min ago</td><td>External API</td><td><span class="pill green">Connected</span></td></tr><tr><td>Traffic / Market Data</td><td>Congestion, commodity indicators</td><td>—</td><td>External API</td><td><span class="pill amber">Not configured</span></td></tr></tbody></table></div></div>
+      </section>
+
+      <section id="alerts" class="page hidden">
+        <div class="page-head"><div><h1>Alerts & Notifications</h1><div class="sub">Configure alert rules and review events requiring attention.</div></div><button class="btn" onclick="notify('Alert preferences saved (demo)')">Save Preferences</button></div>
+        <div class="grid two"><div class="card"><h2>Alert Rules</h2><p><label><input type="checkbox" checked> Critical risk score above 80</label></p><p><label><input type="checkbox" checked> Supplier delay probability above 80%</label></p><p><label><input type="checkbox" checked> Inventory below safety stock</label></p><p><label><input type="checkbox" checked> Shipment ETA changes</label></p><p><label><input type="checkbox"> Daily risk summary</label></p></div><div class="card"><h2>Recent Alerts</h2><div class="alert"><b>Supplier A – Critical Risk</b><br>85% predicted delay probability · Just now</div><div class="alert amber"><b>Processors – Inventory Warning</b><br>Stock may deplete in 5 days · 12 min ago</div><div class="alert amber"><b>SHP-7851 – ETA Changed</b><br>Customs clearance delay · 25 min ago</div></div></div>
+      </section>
+
+      <section id="reports" class="page hidden"><div class="page-head"><div><h1>Reports</h1><div class="sub">Historical risk, shipment and inventory reporting.</div></div><button class="btn primary" onclick="notify('Report generated (demo)')">Generate Report</button></div><div class="grid three"><div class="card"><h2>Disruption Summary</h2><div class="stat-value">18</div><span class="muted">Detected this month</span></div><div class="card"><h2>Mitigation Success</h2><div class="stat-value good">87%</div><span class="muted">Actions successful</span></div><div class="card"><h2>Estimated Cost Avoided</h2><div class="stat-value">$42k</div><span class="muted">Illustrative demo value</span></div></div>
+        <div class="chart-grid">
+          <div class="chart-card"><div class="chart-head"><div><h2>Risk Score Trend</h2><div class="chart-sub">Average supply chain risk score · Last 6 months</div></div></div>
+            <svg class="svg-chart" viewBox="0 0 520 190" role="img" aria-label="Risk score trend chart"><g stroke="#e8edf3"><path d="M35 25H505M35 65H505M35 105H505M35 145H505"/></g><g fill="#718096" font-size="10"><text x="5" y="28">80</text><text x="5" y="68">60</text><text x="5" y="108">40</text><text x="5" y="148">20</text><text x="42" y="178">Jun</text><text x="130" y="178">Jul</text><text x="218" y="178">Aug</text><text x="306" y="178">Sep</text><text x="394" y="178">Oct</text><text x="480" y="178">Nov</text></g><polyline points="45,48 133,70 221,83 309,65 397,92 485,112" fill="none" stroke="#d99422" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g fill="#d99422"><circle cx="45" cy="48" r="4"/><circle cx="133" cy="70" r="4"/><circle cx="221" cy="83" r="4"/><circle cx="309" cy="65" r="4"/><circle cx="397" cy="92" r="4"/><circle cx="485" cy="112" r="4"/></g></svg>
+          </div>
+          <div class="chart-card"><div class="chart-head"><div><h2>Mitigation Outcomes</h2><div class="chart-sub">Actions reviewed this month</div></div></div><div class="donut-wrap"><div class="donut-box"><svg class="donut-svg" viewBox="0 0 120 120" role="img" aria-label="Mitigation outcomes: 87 percent successful, 13 percent needs review"><circle cx="60" cy="60" r="43" fill="none" stroke="#26966b" stroke-width="18"/><circle cx="60" cy="60" r="43" fill="none" stroke="#d99422" stroke-width="18" stroke-dasharray="35.1 270.2" stroke-dashoffset="-234.9" transform="rotate(-90 60 60)"/></svg><div class="donut-label">87%<small style="display:block;font-size:9px;color:#718096;font-weight:400">success</small></div></div><div class="chart-legend-list"><div><i class="legend-dot" style="background:#26966b"></i>Successful <b>87%</b></div><div><i class="legend-dot" style="background:#d99422"></i>Needs review <b>13%</b></div></div></div></div>
+        </div>
+</section>
+      <section id="settings" class="page hidden"><div class="page-head"><div><h1>Settings</h1><div class="sub">Configure alerts and platform preferences.</div></div></div><div class="card"><h2>Alert Preferences</h2><p><label><input type="checkbox" checked> Critical risk notifications</label></p><p><label><input type="checkbox" checked> Inventory shortage alerts</label></p><p><label><input type="checkbox"> Daily summary email</label></p><button class="btn primary" onclick="notify('Settings saved (demo)')">Save Settings</button></div></section>
+    </div>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+  const titles = {
+    overview:'Supply Chain Overview', network:'Supply Chain Network Map',
+    risks:'Risk Management', inventory:'Inventory Intelligence',
+    mitigation:'Mitigation Center', suppliers:'Suppliers', shipments:'Shipments',
+    orderTracking:'Order Tracking', supplierRisk:'Supplier Risk Intelligence', dependencies:'Dependency Mapping', forecasting:'Demand Forecasting', predictions:'Disruption Predictions', routeOptimization:'Route Optimization', aiAssistant:'AI Supply Chain Assistant', modelPerformance:'Model Performance', integrations:'Data Sources & Integrations', alerts:'Alerts & Notifications', reports:'Reports', settings:'Settings'
+  };
+  function go(page) {
+    document.querySelectorAll('.page').forEach(el => el.classList.toggle('hidden', el.id !== page));
+    document.querySelectorAll('.nav button').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+    document.getElementById('topTitle').textContent = titles[page] || 'SupplyChain IQ';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.querySelectorAll('.nav button').forEach(btn => btn.addEventListener('click', () => go(btn.dataset.page)));
+  function notify(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message; toast.style.display = 'block';
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => toast.style.display = 'none', 2400);
+  }
+
+  const trackingOrders = {
+    'PO-2026-1048':{shipment:'SHP-7845',supplier:'Supplier A',item:'Processors',qty:'1,000 units',placed:'Nov 20, 2026 · 10:42 AM',dispatch:'Nov 21, 2026 · 6:30 PM',eta:'Nov 27, 2026',carrier:'Global Freight Logistics',location:'Singapore Transit Hub',address:'Warehouse APAC, 18 Logistics Park, Singapore',contact:'Warehouse Receiving Team',method:'Sea + Road Freight',status:'In Transit',percent:65,step:3,notice:'Shipment is moving as planned. Current estimated arrival: Nov 27, 2026.',updates:['Nov 23 · 8:20 AM — Shipment arrived at Singapore Transit Hub.','Nov 22 · 4:45 PM — Shipment departed origin port.','Nov 21 · 6:30 PM — Order dispatched by Supplier A.']},
+    'PO-2026-1039':{shipment:'SHP-7832',supplier:'Supplier B',item:'Batteries',qty:'2,500 units',placed:'Nov 15, 2026 · 2:15 PM',dispatch:'Nov 16, 2026 · 9:00 AM',eta:'Nov 22, 2026',carrier:'NorthStar Cargo',location:'Delivered – WH US',address:'Warehouse US, 250 Distribution Avenue, Chicago, USA',contact:'US Warehouse Receiving Team',method:'Air Freight',status:'Delivered',percent:100,step:6,notice:'Order delivered successfully. Proof of delivery has been recorded.',updates:['Nov 22 · 11:35 AM — Delivery completed and received by warehouse.','Nov 22 · 8:10 AM — Out for delivery.','Nov 20 · 5:30 PM — Shipment arrived at destination hub.']},
+    'PO-2026-1051':{shipment:'SHP-7851',supplier:'Supplier C',item:'Display Panels',qty:'800 units',placed:'Nov 21, 2026 · 9:05 AM',dispatch:'Nov 22, 2026 · 3:40 PM',eta:'Nov 28, 2026 (revised)',carrier:'EuroLink Transport',location:'Hamburg Port – Customs Hold',address:'Warehouse EU, 9 Industrial Estate, Rotterdam, Netherlands',contact:'EU Warehouse Receiving Team',method:'Sea + Road Freight',status:'Delayed',percent:42,step:2,notice:'Customs processing is taking longer than expected. Revised ETA: Nov 28, 2026.',updates:['Nov 24 · 7:50 AM — Customs clearance pending; delivery ETA revised.','Nov 23 · 1:20 PM — Shipment arrived at Hamburg Port.','Nov 22 · 3:40 PM — Order dispatched by Supplier C.']}
+  };
+  function showOrder(id){
+    const d=trackingOrders[id]; if(!d)return;
+    document.getElementById('trackOrderTitle').textContent='Order '+id;
+    document.getElementById('trackOrderSub').textContent='Shipment '+d.shipment+' · '+d.supplier;
+    const badge=document.getElementById('trackStatus');badge.textContent=d.status;badge.className='pill '+(d.status==='Delivered'?'green':d.status==='Delayed'?'red':'amber');
+    const vals={detailPlaced:d.placed,detailPo:id,detailShipment:d.shipment,detailSupplier:d.supplier,detailItem:d.item,detailQty:d.qty,detailDispatch:d.dispatch,detailEta:d.eta,detailCarrier:d.carrier,detailLocation:d.location,detailAddress:d.address,detailContact:d.contact,detailMethod:d.method};
+    Object.entries(vals).forEach(([k,v])=>document.getElementById(k).textContent=v);
+    document.getElementById('trackingNotice').innerHTML='<b>Delivery update:</b> '+d.notice;
+    document.getElementById('trackingNotice').className='alert '+(d.status==='Delayed'?'':'amber');
+    document.getElementById('progressFill').style.width=d.percent+'%';
+    const names=['Order Placed','Confirmed','Dispatched','In Transit','Out for Delivery','Delivered'];
+    const times=[d.placed,'Supplier confirmed',d.dispatch,d.location,'Pending',d.status==='Delivered'?'Nov 22 · 11:35 AM':'Pending'];
+    document.querySelectorAll('#orderProgress .progress-step').forEach((el,i)=>{
+      const done=d.status==='Delivered'||i<d.step;const current=d.status!=='Delivered'&&i===d.step;
+      el.classList.toggle('done',done);el.classList.toggle('current',current);
+      el.querySelector('b').textContent=names[i];el.querySelector('small').textContent=times[i];
+      const icon=el.querySelector('.progress-icon');icon.textContent=done?'✓':current?'●':String(i+1);icon.classList.toggle('pulse',current);
+    });
+    document.getElementById('trackingUpdates').innerHTML=d.updates.map(x=>'<p>'+x+'</p>').join('');
+  }
+  function filterOrders(){const v=document.getElementById('trackingFilter').value;document.querySelectorAll('#ordersTable tbody tr').forEach(r=>r.style.display=v==='all'||r.dataset.status===v?'':'none');}
+  function searchOrders(){const v=document.getElementById('orderSearch').value.toLowerCase();document.querySelectorAll('#ordersTable tbody tr').forEach(r=>r.style.display=r.dataset.search.includes(v)?'':'none');}
+
+
+  function showSupplierRisk(name){
+    document.getElementById('supplierRiskTitle').textContent=name+' – Risk Factors';
+    const descriptions={
+      'Supplier A':'Severe weather exposure, 19% historical delay rate and 85% predicted delay probability.',
+      'Supplier B':'Strong delivery reliability, stable lead times and low external risk indicators.',
+      'Supplier C':'Moderate port congestion exposure; monitor shipment milestones and revised ETA.'
+    };
+    document.getElementById('supplierRiskText').textContent=descriptions[name]||'No additional details available.';
+  }
+  function sendChat(){
+    const input=document.getElementById('chatInput');const q=input.value.trim();if(!q)return;
+    const area=document.getElementById('chatMessages');
+    const user=document.createElement('p');user.innerHTML='<b>You:</b> '+q.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));area.appendChild(user);
+    let answer='This is a static wireframe assistant. Connect a backend AI service to answer using live ERP, shipment, inventory, risk and mitigation data.';
+    const lower=q.toLowerCase();
+    if(lower.includes('supplier a')||lower.includes('critical')) answer='Supplier A is marked high risk in this sample because severe weather is associated with an 85% predicted shipment-delay probability. Current inventory coverage is 5 days and the shipment is expected to be delayed. Review the mitigation recommendation before inventory is depleted.';
+    else if(lower.includes('affected')||lower.includes('order')) answer='The sample dependency view shows 2 affected shipments, 1 warehouse, 3 production orders and 4 customer orders. Confirm the actual impact using live order, shipment and bill-of-material relationships.';
+    else if(lower.includes('mitigation')||lower.includes('alternative')) answer='The sample recommendation is to source 60% of the required processors from Supplier B, which has a 3-day lead time. The illustrative additional procurement cost is $2,000. Validate supplier capacity, quality and delivery commitments before approval.';
+    const bot=document.createElement('div');bot.className='alert';bot.innerHTML='<b>SupplyChain IQ:</b> '+answer;area.appendChild(bot);input.value='';area.scrollTop=area.scrollHeight;
+  }
+
+  function decision(status) {
+    const approved = status === 'approved';
+    document.getElementById('decisionStatus').innerHTML = 'Status: <b class="' + (approved ? 'good' : 'danger') + '">' + (approved ? 'Approved' : 'Rejected') + '</b>';
+    document.getElementById('history').textContent = new Date().toLocaleString() + ' — Recommendation ' + (approved ? 'approved' : 'rejected') + ' by Supply Chain Manager.';
+    notify('Decision ' + status + ' (demo only)');
+  }
+</script>
+</body>
+</html>
