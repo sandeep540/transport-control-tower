@@ -1,0 +1,98 @@
+
+flowchart TB
+
+    %% WEB UI
+    subgraph UI["1. WEB UI — React"]
+        direction LR
+        DASH["Executive Dashboard"]
+        SHIP["Shipment Visibility"]
+        RISK["Disruption Intelligence"]
+        MAP["Global Risk Map"]
+        PRED["Predictive Analytics"]
+    end
+
+    %% API LAYER
+    subgraph API["2. PYTHON API LAYER — FastAPI"]
+        direction LR
+        REST["REST API Endpoints"]
+        ANALYTICS["Analytics & Risk Scoring"]
+        ETA["ETA / Delay Prediction"]
+        CORR["Disruption Correlation"]
+    end
+
+    %% DATA STORE
+    subgraph DB["3. CENTRAL DATA STORE — PostgreSQL"]
+        direction LR
+        ERPDB[("ERP Data<br/>POs / Suppliers")]
+        WMSDB[("WMS Data<br/>Inbound Receipts")]
+        TMSDB[("TPMS Data<br/>Shipments / Containers")]
+        EXTDB[("External Events<br/>Weather / Geopolitics")]
+        CORE[("Unified Data Model<br/>PO ↔ Shipment ↔ SKU")]
+        ANALYTICDB[("Analytics Data<br/>Risk / ETA / Predictions")]
+
+        ERPDB --> CORE
+        WMSDB --> CORE
+        TMSDB --> CORE
+        EXTDB --> CORE
+        CORE --> ANALYTICDB
+    end
+
+    %% SOURCE SYSTEMS
+    subgraph SOURCES["4. SOURCE SYSTEMS & EXTERNAL DATA"]
+        direction LR
+        ERP["ERP / SAP<br/>Purchase Orders<br/>Supplier Data"]
+        WMS["WMS<br/>Inbound Delivery<br/>Receiving Status"]
+        TPMS["TPMS / TMS<br/>Shipments<br/>Containers / Routes"]
+        LAKE["Enterprise Data Lake<br/>Historical Snapshots<br/>Operational Data"]
+        EXT["External APIs<br/>Weather / Geopolitics<br/>Port / Customs / Freight"]
+    end
+
+    %% INGESTION
+    INGEST["Python Data Ingestion & ETL<br/>API Connectors · JSON / CSV · Data Validation"]
+
+    %% FLOWS
+    DASH --> REST
+    SHIP --> REST
+    RISK --> REST
+    MAP --> REST
+    PRED --> REST
+
+    REST --> ANALYTICS
+    REST --> ETA
+    REST --> CORR
+
+    ANALYTICS --> ANALYTICDB
+    ETA --> ANALYTICDB
+    CORR --> ANALYTICDB
+
+    ERP --> INGEST
+    WMS --> INGEST
+    TPMS --> INGEST
+    LAKE --> INGEST
+    EXT --> INGEST
+
+    INGEST --> ERPDB
+    INGEST --> WMSDB
+    INGEST --> TMSDB
+    INGEST --> EXTDB
+
+    %% STYLING
+    classDef erp fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+    classDef wms fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+    classDef tpms fill:#FCE7F3,stroke:#DB2777,color:#831843,stroke-width:2px
+    classDef lake fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+    classDef external fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef datastore fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:2px
+    classDef api fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
+    classDef ui fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+    classDef ingest fill:#F1F5F9,stroke:#475569,color:#1E293B,stroke-width:2px
+
+    class ERP erp
+    class WMS wms
+    class TPMS tpms
+    class LAKE lake
+    class EXT external
+    class ERPDB,WMSDB,TMSDB,EXTDB,CORE,ANALYTICDB datastore
+    class REST,ANALYTICS,ETA,CORR api
+    class DASH,SHIP,RISK,MAP,PRED ui
+    class INGEST ingest
