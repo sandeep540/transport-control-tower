@@ -1,0 +1,67 @@
+services:
+  database:
+    build: ./database
+    env_file:
+      - ./database/postgres.env
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supplychain -d supplychain"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  service:
+    build: ./service
+    env_file:
+      - ./database/postgres.env
+    environment:
+      POSTGRES_HOST: database
+    ports:
+      - "8000:8000"
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  mcp:
+    build: ./mcp
+    ports:
+      - "8001:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import http.client; c=http.client.HTTPConnection('127.0.0.1',8000,timeout=3); c.request('GET','/mcp'); r=c.getresponse(); raise SystemExit(0 if r.status<500 else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  ui:
+    build: ./ui
+    ports:
+      - "8080:80"
+    depends_on:
+      service:
+        condition: service_healthy
+
+volumes:
+  pgdata:
