@@ -18,6 +18,42 @@ By combining enterprise operational data with external intelligence, predictive 
 - **AI-Powered Intelligence:** Uses LLMs to interpret external events, explain shipment risks, and support natural-language queries.
 - **Analytics Dashboards:** Provides executive KPIs, shipment tables, global risk maps, charts, and predictive analytics through a read-only web interface.
 
+## Run the stack
+
+Docker and Docker Compose are required. From the repository root:
+
+```bash
+make up
+```
+
+That builds the images and starts the stack in the background.
+
+| Service | URL | Notes |
+| --- | --- | --- |
+| UI | http://localhost:8080 | Supply Chain IQ dashboard. `/api/` is proxied to the API. |
+| API | http://localhost:8000/health | FastAPI. Returns `{"status":"ok"}` when Postgres is reachable. |
+| MCP | http://localhost:8001/mcp | FastMCP server. |
+| Postgres | `localhost:5432` | Database `supplychain`, user `supplychain`, password `supplychain`. |
+
+Other commands:
+
+```bash
+make ps        # service status
+make logs      # follow logs
+make down      # stop the stack
+make restart   # restart running services
+make build     # build images only
+make clean     # stop the stack and delete the database volume
+```
+
+For UI work without rebuilding the container, run the Vite dev server:
+
+```bash
+make ui-dev
+```
+
+The dev server is at http://127.0.0.1:5173. It does not proxy `/api/` to the API; use http://localhost:8080 when you need the containerized UI and API together.
+
 ## Architecture
 
 The POC follows a lightweight, containerized architecture:
