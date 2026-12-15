@@ -12,11 +12,11 @@ export default {
       colors: {
         tremor: {
           brand: {
-            faint: "#eff6ff",
-            muted: "#bfdbfe",
-            subtle: "#60a5fa",
-            DEFAULT: "#3b82f6",
-            emphasis: "#1d4ed8",
+            faint: "#f8fafc",
+            muted: "#e2e8f0",
+            subtle: "#94a3b8",
+            DEFAULT: "#475569",
+            emphasis: "#334155",
             inverted: "#ffffff",
           },
           background: {
@@ -41,12 +41,12 @@ export default {
         },
         "dark-tremor": {
           brand: {
-            faint: "#0B1229",
-            muted: "#172554",
-            subtle: "#1e40af",
-            DEFAULT: "#3b82f6",
-            emphasis: "#60a5fa",
-            inverted: "#030712",
+            faint: "#1e293b",
+            muted: "#334155",
+            subtle: "#64748b",
+            DEFAULT: "#94a3b8",
+            emphasis: "#cbd5e1",
+            inverted: "#0f172a",
           },
           background: {
             muted: "#131A2B",

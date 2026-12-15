@@ -64,11 +64,11 @@ export default function AppShell() {
 
   return (
     <div className="flex h-screen bg-slate-100 text-slate-900">
-      <aside className="flex w-64 shrink-0 flex-col bg-[#0f2744] text-white">
+      <aside className="flex w-64 shrink-0 flex-col bg-slate-800 text-white">
         <div className="flex items-center gap-2 px-5 py-5">
           <svg
             viewBox="0 0 24 24"
-            className="h-5 w-5 text-sky-400"
+            className="h-5 w-5 text-slate-300"
             fill="currentColor"
             aria-hidden="true"
           >
@@ -87,7 +87,7 @@ export default function AppShell() {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-md px-3 py-2 text-sm ${
                   isActive
-                    ? "bg-blue-600 text-white"
+                    ? "bg-slate-600 text-white"
                     : "text-slate-300 hover:bg-white/10 hover:text-white"
                 }`
               }

@@ -148,7 +148,7 @@ export default function Overview() {
             >
               <path
                 d="M150 118 C 240 78, 340 72, 430 96"
-                stroke="#3b82f6"
+                stroke="#64748b"
                 strokeWidth="2"
                 strokeDasharray="6 6"
               />
@@ -161,7 +161,7 @@ export default function Overview() {
               <span className="h-2 w-2 rounded-full bg-rose-500" />
               Supplier A – High Risk
             </span>
-            <span className="absolute left-[42%] top-[64%] inline-flex items-center rounded-md border border-blue-200 bg-white px-2 py-1 text-xs font-medium text-blue-700 shadow-sm">
+            <span className="absolute left-[42%] top-[64%] inline-flex items-center rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700 shadow-sm">
               Warehouse
             </span>
           </div>
@@ -195,7 +195,7 @@ export default function Overview() {
             data={riskTrend}
             index="day"
             categories={["score"]}
-            colors={["blue"]}
+            colors={["slate"]}
             layout="vertical"
             yAxisWidth={48}
             maxValue={60}
@@ -237,7 +237,7 @@ export default function Overview() {
             data={shipmentPerformance}
             index="month"
             categories={["On-time deliveries", "Delayed deliveries"]}
-            colors={["blue", "amber"]}
+            colors={["slate", "amber"]}
             valueFormatter={(value) => `${value}%`}
             minValue={0}
             maxValue={100}
@@ -248,7 +248,7 @@ export default function Overview() {
           <Legend
             className="mt-2"
             categories={["On-time deliveries", "Delayed deliveries"]}
-            colors={["blue", "amber"]}
+            colors={["slate", "amber"]}
           />
         </Card>
         <Card>

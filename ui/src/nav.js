@@ -13,6 +13,6 @@ export const navItems = [
   {
     to: "/inventory-forecast",
     label: "Inventory Forecasting",
-    crumb: "Inventory Forecasting",
+    crumb: "Inventory Intelligence",
   },
 ];
