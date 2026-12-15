@@ -1,29 +1,24 @@
-import { useEffect, useState } from "react";
+import { Route, Routes } from "react-router-dom";
+import AppShell from "./components/AppShell.jsx";
+import BlankPage from "./pages/BlankPage.jsx";
+import InventoryForecast from "./pages/InventoryForecast.jsx";
+import Overview from "./pages/Overview.jsx";
 
 export default function App() {
-  const [health, setHealth] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    fetch("/api/health")
-      .then(async (response) => {
-        const body = await response.json();
-        if (!response.ok) {
-          throw new Error(
-            typeof body.detail === "string" ? body.detail : response.statusText,
-          );
-        }
-        setHealth(body);
-      })
-      .catch((err) => setError(err.message));
-  }, []);
-
   return (
-    <main>
-      <h1>Supply Chain IQ</h1>
-      {error && <p>API health check failed: {error}</p>}
-      {health && <pre>{JSON.stringify(health, null, 2)}</pre>}
-      {!error && !health && <p>Checking API health…</p>}
-    </main>
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<Overview />} />
+        <Route
+          path="supplier-risk"
+          element={<BlankPage title="Supplier Risk Intelligence" />}
+        />
+        <Route
+          path="shipment-delay"
+          element={<BlankPage title="Shipment Delay Prediction" />}
+        />
+        <Route path="inventory-forecast" element={<InventoryForecast />} />
+      </Route>
+    </Routes>
   );
 }
