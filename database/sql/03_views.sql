@@ -28,45 +28,178 @@ weather AS (
   FROM hub.fact_weather
   WHERE location_type = 'supplier'
   ORDER BY location_key, obs_date DESC
+),
+latest_lane AS (
+  SELECT DISTINCT ON (lane_key)
+    lane_key,
+    event_type,
+    severity
+  FROM hub.fact_logistics
+  ORDER BY lane_key, obs_date DESC
+),
+lane_risk AS (
+  SELECT DISTINCT ON (lane.origin_supplier_key)
+    lane.origin_supplier_key AS supplier_key,
+    latest_lane.event_type,
+    latest_lane.severity
+  FROM hub.dim_lane AS lane
+  JOIN latest_lane ON latest_lane.lane_key = lane.lane_key
+  ORDER BY
+    lane.origin_supplier_key,
+    latest_lane.severity DESC,
+    latest_lane.lane_key
+),
+lead_time AS (
+  SELECT
+    origin_supplier_key AS supplier_key,
+    round(avg(planned_transit_days), 1) AS avg_lead_time_days
+  FROM hub.dim_lane
+  GROUP BY origin_supplier_key
+),
+open_delay AS (
+  SELECT
+    po.supplier_key,
+    round(
+      avg(
+        least(
+          0.95,
+          0.15
+            + 0.10 * coalesce(logi.severity, 0)
+            + 0.10 * coalesce(w.severity, 0)
+            + CASE WHEN s.delay_days > 0 THEN 0.30 ELSE 0 END
+        )
+      ) * 100,
+      1
+    ) AS delay_probability_pct
+  FROM hub.fact_shipment AS s
+  JOIN hub.fact_purchase_order AS po ON po.po_key = s.po_key
+  LEFT JOIN latest_lane AS logi ON logi.lane_key = s.lane_key
+  LEFT JOIN weather AS w ON w.supplier_key = po.supplier_key
+  WHERE s.status <> 'delivered'
+  GROUP BY po.supplier_key
+),
+scored AS (
+  SELECT
+    sup.supplier_key,
+    sup.supplier_code,
+    sup.supplier_name,
+    sup.city,
+    sup.country,
+    round(100.0 * perf.on_time_cnt / nullif(perf.delivered_cnt, 0), 1) AS on_time_pct,
+    round(perf.avg_delay_days, 1) AS avg_delay_days,
+    round(100.0 * perf.delayed_cnt / nullif(perf.delivered_cnt, 0), 1) AS delay_rate_pct,
+    weather.condition AS weather_condition,
+    weather.severity AS weather_severity,
+    coalesce(open_value.open_po_value, 0) AS open_po_value,
+    CASE
+      WHEN coalesce(perf.delayed_cnt::numeric / nullif(perf.delivered_cnt, 0), 0) > 0.15
+        OR coalesce(weather.severity, 0) >= 4 THEN 'high'
+      WHEN coalesce(perf.delayed_cnt::numeric / nullif(perf.delivered_cnt, 0), 0) > 0.08
+        OR coalesce(weather.severity, 0) >= 2 THEN 'medium'
+      ELSE 'low'
+    END AS risk_level,
+    CASE
+      WHEN coalesce(weather.severity, 0) >= 4
+        AND coalesce(perf.delayed_cnt::numeric / nullif(perf.delivered_cnt, 0), 0) > 0.15
+        THEN 'Severe weather and elevated historical delay rate'
+      WHEN coalesce(weather.severity, 0) >= 4 THEN 'Severe weather at supplier'
+      WHEN coalesce(perf.delayed_cnt::numeric / nullif(perf.delivered_cnt, 0), 0) > 0.15
+        THEN 'Elevated historical delay rate'
+      WHEN coalesce(weather.severity, 0) >= 2 THEN 'Weather disruption at supplier'
+      WHEN coalesce(perf.delayed_cnt::numeric / nullif(perf.delivered_cnt, 0), 0) > 0.08
+        THEN 'Moderate historical delay rate'
+      ELSE 'Performance and weather within normal range'
+    END AS risk_reason,
+    CASE
+      WHEN coalesce(perf.delivered_cnt, 0) = 0 THEN NULL
+      ELSE round(
+        greatest(
+          0,
+          100.0 * perf.on_time_cnt / perf.delivered_cnt
+            - 0.6 * (coalesce(weather.severity, 0) + coalesce(lane_risk.severity, 0))
+        ),
+        1
+      )
+    END AS reliability_pct,
+    coalesce(
+      open_delay.delay_probability_pct,
+      round(100.0 * perf.delayed_cnt / nullif(perf.delivered_cnt, 0), 1)
+    ) AS delay_probability_pct,
+    lead_time.avg_lead_time_days,
+    CASE
+      WHEN coalesce(weather.severity, 0) >= 4 THEN 'Severe weather'
+      WHEN lane_risk.event_type = 'port_congestion' THEN 'Port congestion'
+      WHEN lane_risk.event_type = 'customs' THEN 'Customs'
+      ELSE 'Normal'
+    END AS external_risk
+  FROM hub.dim_supplier AS sup
+  LEFT JOIN perf ON perf.supplier_key = sup.supplier_key
+  LEFT JOIN open_value ON open_value.supplier_key = sup.supplier_key
+  LEFT JOIN weather ON weather.supplier_key = sup.supplier_key
+  LEFT JOIN lane_risk ON lane_risk.supplier_key = sup.supplier_key
+  LEFT JOIN lead_time ON lead_time.supplier_key = sup.supplier_key
+  LEFT JOIN open_delay ON open_delay.supplier_key = sup.supplier_key
 )
 SELECT
-  sup.supplier_key,
-  sup.supplier_code,
-  sup.supplier_name,
-  sup.city,
-  sup.country,
-  round(100.0 * perf.on_time_cnt / nullif(perf.delivered_cnt, 0), 1) AS on_time_pct,
-  round(perf.avg_delay_days, 1) AS avg_delay_days,
-  round(100.0 * perf.delayed_cnt / nullif(perf.delivered_cnt, 0), 1) AS delay_rate_pct,
-  weather.condition AS weather_condition,
-  weather.severity AS weather_severity,
-  coalesce(open_value.open_po_value, 0) AS open_po_value,
+  supplier_key,
+  supplier_code,
+  supplier_name,
+  city,
+  country,
+  on_time_pct,
+  avg_delay_days,
+  delay_rate_pct,
+  weather_condition,
+  weather_severity,
+  open_po_value,
+  risk_level,
+  risk_reason,
+  reliability_pct,
+  delay_probability_pct,
+  avg_lead_time_days,
+  external_risk,
+  CASE risk_level
+    WHEN 'high' THEN 'Critical'
+    WHEN 'medium' THEN 'Medium'
+    ELSE 'Low'
+  END AS risk_label,
   CASE
-    WHEN coalesce(perf.delayed_cnt::numeric / nullif(perf.delivered_cnt, 0), 0) > 0.15
-      OR coalesce(weather.severity, 0) >= 4 THEN 'high'
-    WHEN coalesce(perf.delayed_cnt::numeric / nullif(perf.delivered_cnt, 0), 0) > 0.08
-      OR coalesce(weather.severity, 0) >= 2 THEN 'medium'
-    ELSE 'low'
-  END AS risk_level,
-  CASE
-    WHEN coalesce(weather.severity, 0) >= 4
-      AND coalesce(perf.delayed_cnt::numeric / nullif(perf.delivered_cnt, 0), 0) > 0.15
-      THEN 'Severe weather and elevated historical delay rate'
-    WHEN coalesce(weather.severity, 0) >= 4 THEN 'Severe weather at supplier'
-    WHEN coalesce(perf.delayed_cnt::numeric / nullif(perf.delivered_cnt, 0), 0) > 0.15
-      THEN 'Elevated historical delay rate'
-    WHEN coalesce(weather.severity, 0) >= 2 THEN 'Weather disruption at supplier'
-    WHEN coalesce(perf.delayed_cnt::numeric / nullif(perf.delivered_cnt, 0), 0) > 0.08
-      THEN 'Moderate historical delay rate'
-    ELSE 'Performance and weather within normal range'
-  END AS risk_reason
-FROM hub.dim_supplier AS sup
-LEFT JOIN perf ON perf.supplier_key = sup.supplier_key
-LEFT JOIN open_value ON open_value.supplier_key = sup.supplier_key
-LEFT JOIN weather ON weather.supplier_key = sup.supplier_key;
+    WHEN risk_level = 'high'
+      AND external_risk = 'Severe weather'
+      AND coalesce(delay_rate_pct, 0) > 15
+      THEN supplier_name
+        || ' has an elevated predicted delay probability due to severe weather and historical delivery performance.'
+    WHEN external_risk <> 'Normal'
+      THEN supplier_name
+        || ' has a predicted delay probability of '
+        || coalesce(to_char(delay_probability_pct, 'FM990.0'), '0')
+        || '% due to '
+        || CASE external_risk
+          WHEN 'Severe weather' THEN 'severe weather'
+          WHEN 'Port congestion' THEN 'port congestion'
+          ELSE 'a customs delay'
+        END
+        || ' and a historical delay rate of '
+        || coalesce(to_char(delay_rate_pct, 'FM990.0'), '0')
+        || '%.'
+    WHEN risk_level <> 'low'
+      THEN supplier_name
+        || ' has a predicted delay probability of '
+        || coalesce(to_char(delay_probability_pct, 'FM990.0'), '0')
+        || '% with a historical delay rate of '
+        || coalesce(to_char(delay_rate_pct, 'FM990.0'), '0')
+        || '%.'
+    ELSE supplier_name
+      || ' is performing within the normal range, with on-time delivery of '
+      || coalesce(to_char(on_time_pct, 'FM990.0'), '0')
+      || '% and a historical delay rate of '
+      || coalesce(to_char(delay_rate_pct, 'FM990.0'), '0')
+      || '%.'
+  END AS risk_detail
+FROM scored;
 
 COMMENT ON VIEW hub.v_supplier_risk IS
-  'Supplier Risk Intelligence. High when delay rate is above 15% or current weather severity is 4 or more.';
+  'Supplier Risk Intelligence. High when delay rate is above 15% or current weather severity is 4 or more. reliability_pct subtracts 0.6 points per weather and lane severity step from on-time percent. delay_probability_pct averages the open-shipment delay formula.';
 
 CREATE VIEW hub.v_shipment_delay AS
 WITH latest_logistics AS (
