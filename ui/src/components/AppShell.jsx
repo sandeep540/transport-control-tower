@@ -35,7 +35,7 @@ const icons = {
       <path d="M12 17h.01" />
     </Icon>
   ),
-  "/shipment-delay": (
+  "/disruption-predictions": (
     <Icon>
       <path d="M3 7h11v8H3z" />
       <path d="M14 10h4l3 3v2h-7" />
@@ -51,6 +51,34 @@ const icons = {
       <path d="M12 19V8" />
       <path d="M16 19v-7" />
       <path d="M7 8l5-4 5 4" />
+    </Icon>
+  ),
+  "/demand-forecast": (
+    <Icon>
+      <path d="M4 16l5-5 3 3 8-8" />
+      <path d="M14 6h6v6" />
+    </Icon>
+  ),
+  "/dependency-mapping": (
+    <Icon>
+      <circle cx="6" cy="7" r="2" />
+      <circle cx="18" cy="7" r="2" />
+      <circle cx="12" cy="17" r="2" />
+      <path d="M8 8.2 10.5 15" />
+      <path d="M16 8.2 13.5 15" />
+    </Icon>
+  ),
+  "/route-optimization": (
+    <Icon>
+      <circle cx="6" cy="6" r="2" />
+      <circle cx="18" cy="18" r="2" />
+      <path d="M8 7c6 0 2 10 8 10" />
+    </Icon>
+  ),
+  "/ai-assistant": (
+    <Icon>
+      <path d="M6 16.5 4 20l4-1.5" />
+      <path d="M8 16h8a4 4 0 0 0 0-8H9a3 3 0 0 0-1 5.8" />
     </Icon>
   ),
 };
