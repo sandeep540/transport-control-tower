@@ -239,6 +239,8 @@ SELECT
   logi.severity AS logistics_severity,
   w.condition AS weather_condition,
   w.severity AS weather_severity,
+  logi.delay_days_estimate,
+  lane.planned_transit_days,
   round(least(
     0.95,
     0.15
@@ -260,6 +262,7 @@ JOIN hub.fact_purchase_order AS po ON po.po_key = s.po_key
 JOIN hub.dim_supplier AS sup ON sup.supplier_key = po.supplier_key
 JOIN hub.dim_facility AS fac ON fac.facility_key = po.facility_key
 JOIN hub.dim_sku AS sku ON sku.sku_key = po.sku_key
+JOIN hub.dim_lane AS lane ON lane.lane_key = s.lane_key
 LEFT JOIN latest_logistics AS logi ON logi.lane_key = s.lane_key
 LEFT JOIN latest_weather AS w ON w.supplier_key = po.supplier_key
 WHERE s.status <> 'delivered';

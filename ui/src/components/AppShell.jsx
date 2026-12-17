@@ -35,7 +35,7 @@ const icons = {
       <path d="M12 17h.01" />
     </Icon>
   ),
-  "/shipment-delay": (
+  "/disruption-predictions": (
     <Icon>
       <path d="M3 7h11v8H3z" />
       <path d="M14 10h4l3 3v2h-7" />

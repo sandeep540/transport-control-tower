@@ -6,9 +6,9 @@ export const navItems = [
     crumb: "Supplier Risk Intelligence",
   },
   {
-    to: "/shipment-delay",
-    label: "Shipment Delay Prediction",
-    crumb: "Shipment Delay Prediction",
+    to: "/disruption-predictions",
+    label: "Final Disruption Predictions",
+    crumb: "Final Disruption Predictions",
   },
   {
     to: "/inventory-forecast",
