@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import AppShell from "./components/AppShell.jsx";
+import BlankPage from "./pages/BlankPage.jsx";
 import DisruptionPredictions from "./pages/DisruptionPredictions.jsx";
 import InventoryForecast from "./pages/InventoryForecast.jsx";
 import Overview from "./pages/Overview.jsx";
@@ -13,6 +14,16 @@ export default function App() {
         <Route path="supplier-risk" element={<SupplierRisk />} />
         <Route path="disruption-predictions" element={<DisruptionPredictions />} />
         <Route path="inventory-forecast" element={<InventoryForecast />} />
+        <Route path="demand-forecast" element={<BlankPage title="Demand Forecasting" />} />
+        <Route
+          path="dependency-mapping"
+          element={<BlankPage title="Dependency Mapping" />}
+        />
+        <Route
+          path="route-optimization"
+          element={<BlankPage title="Route Optimization" />}
+        />
+        <Route path="ai-assistant" element={<BlankPage title="AI Assistant Chat" />} />
       </Route>
     </Routes>
   );
