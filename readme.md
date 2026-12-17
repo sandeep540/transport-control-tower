@@ -31,7 +31,7 @@ That builds the images and starts the stack in the background.
 | Service | URL | Notes |
 | --- | --- | --- |
 | UI | http://localhost:8080 | Supply Chain IQ dashboard. `/api/` is proxied to the API. |
-| API | http://localhost:8000/health | FastAPI. Returns `{"status":"ok"}` when Postgres is reachable. |
+| API | http://localhost:8000/healthz | FastAPI. Returns `{"status":"ok"}` when Postgres is reachable. |
 | MCP | http://localhost:8001/mcp | FastMCP server. |
 | Postgres | `localhost:5432` | Database `supplychain`, user `supplychain`, password `supplychain`. |
 
