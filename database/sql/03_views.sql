@@ -156,41 +156,81 @@ trailing_demand AS (
     AND week_start >= date_trunc('week', CURRENT_DATE)::date - 28
     AND week_start < date_trunc('week', CURRENT_DATE)::date
   GROUP BY facility_key, sku_key
+),
+upcoming_demand AS (
+  SELECT
+    facility_key,
+    sku_key,
+    sum(forecast_qty) AS forecast_demand_qty
+  FROM hub.fact_demand
+  WHERE week_start >= date_trunc('week', CURRENT_DATE)::date
+    AND week_start < date_trunc('week', CURRENT_DATE)::date + 28
+  GROUP BY facility_key, sku_key
+),
+scored AS (
+  SELECT
+    fac.facility_key,
+    fac.facility_name,
+    sku.sku_key,
+    sku.sku_name,
+    latest.as_of_date,
+    latest.on_hand_qty,
+    latest.inbound_qty,
+    latest.safety_stock_qty,
+    round(trailing_demand.daily_demand, 1) AS daily_demand_qty,
+    upcoming_demand.forecast_demand_qty,
+    round(
+      (latest.on_hand_qty + latest.inbound_qty) / nullif(trailing_demand.daily_demand, 0),
+      1
+    ) AS coverage_days,
+    round(
+      (latest.on_hand_qty + latest.inbound_qty) / nullif(trailing_demand.daily_demand, 0)
+    )::integer AS depletion_days,
+    (
+      latest.as_of_date
+      + ((latest.on_hand_qty + latest.inbound_qty) / nullif(trailing_demand.daily_demand, 0))::integer
+    ) AS projected_stockout_date,
+    CASE
+      WHEN trailing_demand.daily_demand IS NULL OR trailing_demand.daily_demand = 0 THEN 'healthy'
+      WHEN (latest.on_hand_qty + latest.inbound_qty) / trailing_demand.daily_demand < 7
+        OR (latest.on_hand_qty + latest.inbound_qty) < latest.safety_stock_qty THEN 'stockout_risk'
+      WHEN (latest.on_hand_qty + latest.inbound_qty) / trailing_demand.daily_demand < 14 THEN 'watch'
+      ELSE 'healthy'
+    END AS status
+  FROM latest
+  JOIN hub.dim_facility AS fac ON fac.facility_key = latest.facility_key
+  JOIN hub.dim_sku AS sku ON sku.sku_key = latest.sku_key
+  LEFT JOIN trailing_demand
+    ON trailing_demand.facility_key = latest.facility_key
+    AND trailing_demand.sku_key = latest.sku_key
+  LEFT JOIN upcoming_demand
+    ON upcoming_demand.facility_key = latest.facility_key
+    AND upcoming_demand.sku_key = latest.sku_key
 )
 SELECT
-  fac.facility_key,
-  fac.facility_name,
-  sku.sku_key,
-  sku.sku_name,
-  latest.as_of_date,
-  latest.on_hand_qty,
-  latest.inbound_qty,
-  latest.safety_stock_qty,
-  round(trailing_demand.daily_demand, 1) AS daily_demand_qty,
-  round(
-    (latest.on_hand_qty + latest.inbound_qty) / nullif(trailing_demand.daily_demand, 0),
-    1
-  ) AS coverage_days,
-  (
-    latest.as_of_date
-    + ((latest.on_hand_qty + latest.inbound_qty) / nullif(trailing_demand.daily_demand, 0))::integer
-  ) AS projected_stockout_date,
-  CASE
-    WHEN trailing_demand.daily_demand IS NULL OR trailing_demand.daily_demand = 0 THEN 'healthy'
-    WHEN (latest.on_hand_qty + latest.inbound_qty) / trailing_demand.daily_demand < 7
-      OR (latest.on_hand_qty + latest.inbound_qty) < latest.safety_stock_qty THEN 'stockout_risk'
-    WHEN (latest.on_hand_qty + latest.inbound_qty) / trailing_demand.daily_demand < 14 THEN 'watch'
-    ELSE 'healthy'
-  END AS status
-FROM latest
-JOIN hub.dim_facility AS fac ON fac.facility_key = latest.facility_key
-JOIN hub.dim_sku AS sku ON sku.sku_key = latest.sku_key
-LEFT JOIN trailing_demand
-  ON trailing_demand.facility_key = latest.facility_key
-  AND trailing_demand.sku_key = latest.sku_key;
+  facility_key,
+  facility_name,
+  sku_key,
+  sku_name,
+  as_of_date,
+  on_hand_qty,
+  inbound_qty,
+  safety_stock_qty,
+  daily_demand_qty,
+  forecast_demand_qty,
+  coverage_days,
+  depletion_days,
+  projected_stockout_date,
+  status,
+  CASE status
+    WHEN 'stockout_risk' THEN 'Critical'
+    WHEN 'watch' THEN 'Medium'
+    ELSE 'Low'
+  END AS risk_level
+FROM scored;
 
 COMMENT ON VIEW hub.v_inventory_forecast IS
-  'Inventory Forecasting from the latest WMS snapshot and the last four weeks of actual demand.';
+  'Inventory Forecasting from the latest WMS snapshot, the last four weeks of actual demand, and the next four weeks of forecast demand.';
 
 CREATE VIEW hub.v_demand_forecast AS
 WITH recent AS (
