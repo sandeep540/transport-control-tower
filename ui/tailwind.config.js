@@ -1,5 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  // Class strategy only. The app never adds `dark`, so Tremor stays on the
+  // light palette even when the OS appearance follows the time of day.
+  darkMode: "class",
   content: [
     "./index.html",
     "./src/**/*.{js,jsx}",
