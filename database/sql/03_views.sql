@@ -416,6 +416,22 @@ JOIN hub.dim_sku AS sku ON sku.sku_key = upcoming.sku_key;
 COMMENT ON VIEW hub.v_demand_forecast IS
   'Demand Forecasting. Surge when the next forecast exceeds recent actuals by more than 15%.';
 
+CREATE VIEW hub.v_demand_week AS
+SELECT
+  fac.facility_key,
+  fac.facility_name,
+  sku.sku_key,
+  sku.sku_name,
+  demand.week_start,
+  demand.actual_qty,
+  demand.forecast_qty
+FROM hub.fact_demand AS demand
+JOIN hub.dim_facility AS fac ON fac.facility_key = demand.facility_key
+JOIN hub.dim_sku AS sku ON sku.sku_key = demand.sku_key;
+
+COMMENT ON VIEW hub.v_demand_week IS
+  'Weekly demand series for one facility and product. actual_qty is null on the current week and later weeks.';
+
 CREATE VIEW hub.v_dependency AS
 SELECT
   sup.supplier_key,
