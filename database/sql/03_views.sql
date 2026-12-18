@@ -532,3 +532,67 @@ SELECT
 
 COMMENT ON VIEW hub.v_executive IS
   'Executive dashboard KPIs across supplier risk, shipment delay, inventory, and demand.';
+
+CREATE VIEW hub.v_shipment_position AS
+WITH route AS (
+  SELECT
+    s.shipment_key,
+    s.shipment_code,
+    s.ship_date,
+    sup.supplier_name,
+    fac.facility_name,
+    delay.status AS delay_status,
+    least(
+      1::numeric,
+      greatest(
+        0::numeric,
+        (CURRENT_DATE - s.ship_date)::numeric
+          / greatest((coalesce(s.revised_eta, s.planned_eta) - s.ship_date), 1)
+      )
+    ) AS progress,
+    sup.lat AS origin_lat,
+    sup.lon AS origin_lon,
+    fac.lat AS dest_lat,
+    CASE
+      WHEN fac.lon - sup.lon > 180 THEN fac.lon - sup.lon - 360
+      WHEN fac.lon - sup.lon < -180 THEN fac.lon - sup.lon + 360
+      ELSE fac.lon - sup.lon
+    END AS delta_lon
+  FROM hub.fact_shipment AS s
+  JOIN hub.v_shipment_delay AS delay ON delay.shipment_key = s.shipment_key
+  JOIN hub.fact_purchase_order AS po ON po.po_key = s.po_key
+  JOIN hub.dim_supplier AS sup ON sup.supplier_key = po.supplier_key
+  JOIN hub.dim_facility AS fac ON fac.facility_key = po.facility_key
+),
+placed AS (
+  SELECT
+    route.shipment_key,
+    route.shipment_code,
+    route.ship_date,
+    route.supplier_name,
+    route.facility_name,
+    route.delay_status,
+    route.origin_lat + route.progress * (route.dest_lat - route.origin_lat) AS lat,
+    route.origin_lon + route.progress * route.delta_lon AS raw_lon
+  FROM route
+)
+SELECT
+  shipment_key,
+  shipment_code,
+  supplier_name,
+  facility_name,
+  ship_date,
+  delay_status,
+  round(lat, 4) AS lat,
+  round(
+    CASE
+      WHEN raw_lon > 180 THEN raw_lon - 360
+      WHEN raw_lon < -180 THEN raw_lon + 360
+      ELSE raw_lon
+    END,
+    4
+  ) AS lon
+FROM placed;
+
+COMMENT ON VIEW hub.v_shipment_position IS
+  'Open shipments placed along the supplier-to-warehouse lane by transit progress. Longitude takes the short path across the date line.';
