@@ -305,7 +305,18 @@ WHERE s.status <> 'delivered'
 INSERT INTO hub.fact_route_option (
   shipment_key, option_rank, mode, carrier, transit_days, extra_cost_usd, risk_level
 )
-SELECT s.shipment_key, 2, 'air', 'Aero Freight', 3, 1800, 'low'
+SELECT
+  s.shipment_key,
+  2,
+  'air',
+  'Aero Freight',
+  3,
+  1800,
+  CASE
+    WHEN s.shipment_key % 5 IN (0, 1, 2) THEN 'high'
+    WHEN s.shipment_key % 5 = 3 THEN 'medium'
+    ELSE 'low'
+  END
 FROM hub.fact_shipment AS s
 JOIN hub.fact_purchase_order AS po ON po.po_key = s.po_key
 WHERE s.status <> 'delivered'
