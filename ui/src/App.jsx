@@ -1,8 +1,8 @@
 import { Route, Routes } from "react-router-dom";
 import AppShell from "./components/AppShell.jsx";
 import AiAssistant from "./pages/AiAssistant.jsx";
-import BlankPage from "./pages/BlankPage.jsx";
 import DemandForecast from "./pages/DemandForecast.jsx";
+import DependencyMapping from "./pages/DependencyMapping.jsx";
 import DisruptionPredictions from "./pages/DisruptionPredictions.jsx";
 import InventoryForecast from "./pages/InventoryForecast.jsx";
 import Overview from "./pages/Overview.jsx";
@@ -18,10 +18,7 @@ export default function App() {
         <Route path="disruption-predictions" element={<DisruptionPredictions />} />
         <Route path="inventory-forecast" element={<InventoryForecast />} />
         <Route path="demand-forecast" element={<DemandForecast />} />
-        <Route
-          path="dependency-mapping"
-          element={<BlankPage title="Dependency Mapping" />}
-        />
+        <Route path="dependency-mapping" element={<DependencyMapping />} />
         <Route path="route-optimization" element={<RouteOptimization />} />
         <Route path="ai-assistant" element={<AiAssistant />} />
       </Route>
