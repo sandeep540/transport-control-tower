@@ -5,6 +5,7 @@ import DemandForecast from "./pages/DemandForecast.jsx";
 import DisruptionPredictions from "./pages/DisruptionPredictions.jsx";
 import InventoryForecast from "./pages/InventoryForecast.jsx";
 import Overview from "./pages/Overview.jsx";
+import RouteOptimization from "./pages/RouteOptimization.jsx";
 import SupplierRisk from "./pages/SupplierRisk.jsx";
 
 export default function App() {
@@ -20,10 +21,7 @@ export default function App() {
           path="dependency-mapping"
           element={<BlankPage title="Dependency Mapping" />}
         />
-        <Route
-          path="route-optimization"
-          element={<BlankPage title="Route Optimization" />}
-        />
+        <Route path="route-optimization" element={<RouteOptimization />} />
         <Route path="ai-assistant" element={<BlankPage title="AI Assistant Chat" />} />
       </Route>
     </Routes>

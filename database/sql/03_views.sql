@@ -470,10 +470,23 @@ CREATE VIEW hub.v_route_option AS
 SELECT
   s.shipment_key,
   s.shipment_code,
+  sup.supplier_key,
   sup.supplier_name,
+  sup.city AS supplier_city,
+  fac.facility_key,
   fac.facility_name,
   delay.status AS delay_status,
   opt.option_rank,
+  CASE opt.option_rank
+    WHEN 1 THEN 'Current route'
+    WHEN 2 THEN 'Air alternative'
+    ELSE 'Alternate carrier'
+  END AS option_name,
+  CASE opt.option_rank
+    WHEN 1 THEN 'Booked ' || initcap(opt.mode) || ' lane with ' || opt.carrier
+    WHEN 2 THEN initcap(opt.mode) || ' freight with ' || opt.carrier
+    ELSE 'Different ' || initcap(opt.mode) || ' carrier, ' || opt.carrier
+  END AS option_detail,
   opt.mode,
   opt.carrier,
   opt.transit_days,
