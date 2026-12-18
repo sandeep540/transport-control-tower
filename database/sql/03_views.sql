@@ -450,7 +450,20 @@ SELECT
   s.status AS shipment_status,
   delay.status AS delay_status,
   inv.coverage_days,
-  inv.status AS inventory_status
+  inv.status AS inventory_status,
+  delay.delay_days,
+  delay.weather_condition,
+  CASE delay.weather_condition
+    WHEN 'storm' THEN 'Severe weather'
+    WHEN 'clear' THEN 'Normal'
+    ELSE coalesce(delay.weather_condition, 'Normal')
+  END AS external_event,
+  po.qty * po.unit_cost_usd AS line_value_usd,
+  CASE inv.status
+    WHEN 'stockout_risk' THEN 'Critical'
+    WHEN 'watch' THEN 'Medium'
+    ELSE 'Low'
+  END AS inventory_risk
 FROM hub.fact_purchase_order AS po
 JOIN hub.fact_shipment AS s ON s.po_key = po.po_key
 JOIN hub.dim_supplier AS sup ON sup.supplier_key = po.supplier_key
@@ -464,7 +477,7 @@ LEFT JOIN hub.v_inventory_forecast AS inv
 WHERE po.status IN ('open', 'in_transit');
 
 COMMENT ON VIEW hub.v_dependency IS
-  'Dependency Mapping for open purchase orders: supplier, shipment, destination, SKU, and inventory coverage.';
+  'Dependency Mapping for open purchase orders: supplier, shipment, destination, SKU, inventory coverage, delay, and line value.';
 
 CREATE VIEW hub.v_route_option AS
 SELECT
