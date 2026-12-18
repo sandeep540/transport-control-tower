@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import AppShell from "./components/AppShell.jsx";
+import AiAssistant from "./pages/AiAssistant.jsx";
 import BlankPage from "./pages/BlankPage.jsx";
 import DemandForecast from "./pages/DemandForecast.jsx";
 import DisruptionPredictions from "./pages/DisruptionPredictions.jsx";
@@ -22,7 +23,7 @@ export default function App() {
           element={<BlankPage title="Dependency Mapping" />}
         />
         <Route path="route-optimization" element={<RouteOptimization />} />
-        <Route path="ai-assistant" element={<BlankPage title="AI Assistant Chat" />} />
+        <Route path="ai-assistant" element={<AiAssistant />} />
       </Route>
     </Routes>
   );
