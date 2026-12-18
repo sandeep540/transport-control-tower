@@ -3,11 +3,25 @@ import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import world from "world-atlas/countries-110m.json";
 
-const WIDTH = 800;
-const HEIGHT = 360;
+const WIDTH = 1000;
+const HEIGHT = 630;
 
 const countries = feature(world, world.objects.countries);
-const projection = geoNaturalEarth1().fitSize([WIDTH, HEIGHT], { type: "Sphere" });
+const projection = geoNaturalEarth1().fitExtent(
+  [
+    [8, 8],
+    [WIDTH - 8, HEIGHT - 8],
+  ],
+  {
+    type: "MultiPoint",
+    coordinates: [
+      [-168, 72],
+      [178, 72],
+      [-168, -55],
+      [178, -55],
+    ],
+  },
+);
 const path = geoPath(projection);
 const sphere = path({ type: "Sphere" });
 const land = countries.features.map((shape) => path(shape)).filter(Boolean);
@@ -35,7 +49,7 @@ export default function SupplyChainMap({ shipments }) {
 
   return (
     <div
-      className="relative mt-4 h-80 overflow-hidden rounded-tremor-default bg-slate-50"
+      className="relative mt-4 h-[36rem] overflow-hidden rounded-tremor-default bg-slate-50"
       onMouseLeave={() => setTip(null)}
     >
       {shipments.length === 0 ? (
@@ -61,10 +75,10 @@ export default function SupplyChainMap({ shipments }) {
                 key={shipment.shipment_key}
                 cx={point[0]}
                 cy={point[1]}
-                r="4"
+                r="9"
                 fill={statusColor[shipment.delay_status]}
                 stroke="#ffffff"
-                strokeWidth="1"
+                strokeWidth="1.5"
                 onMouseLeave={() => setTip(null)}
                 onMouseEnter={(event) => {
                   const bounds = event.currentTarget.ownerSVGElement.getBoundingClientRect();

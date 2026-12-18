@@ -189,13 +189,31 @@ export default function Overview() {
             ))}
           </Grid>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <Card className="lg:col-span-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+            <Card className="lg:col-span-3">
               <Title>Global Supply Chain Map</Title>
               <SupplyChainMap shipments={overview.shipments} />
             </Card>
 
-            <Card>
+            <Card className="flex flex-col lg:col-span-2">
+              <Title>Risk Trend</Title>
+              <BarChart
+                className="mt-4 h-[36rem]"
+                data={trend}
+                index="label"
+                categories={["Risk score"]}
+                colors={["slate"]}
+                yAxisWidth={40}
+                minValue={0}
+                maxValue={100}
+                showLegend={false}
+                showGridLines={false}
+              />
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
               <Title>Critical Alerts ({overview.alerts.length})</Title>
               <div className="mt-4 space-y-3">
                 {overview.alerts.length === 0 ? (
@@ -214,24 +232,6 @@ export default function Overview() {
                   ))
                 )}
               </div>
-            </Card>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <Card className="lg:col-span-2">
-              <Title>Risk Trend</Title>
-              <BarChart
-                className="mt-4 h-56"
-                data={trend}
-                index="label"
-                categories={["Risk score"]}
-                colors={["slate"]}
-                yAxisWidth={40}
-                minValue={0}
-                maxValue={100}
-                showLegend={false}
-                showGridLines={false}
-              />
             </Card>
             <Card>
               <Title>Recent Activity</Title>
